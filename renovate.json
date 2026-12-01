@@ -28,6 +28,11 @@
       "automergeSchedule": ["* * * * 5,6"]
     },
     {
+      "description": "Crates : trois jours de recul avant toute PR, le temps qu'une version retirée ou compromise soit repérée avant d'être déployée.",
+      "matchManagers": ["cargo"],
+      "minimumReleaseAge": "3 days"
+    },
+    {
       "description": "Crate en 0.x : une mineure y casse l'API comme une majeure, relecture à la main.",
       "matchManagers": ["cargo"],
       "matchUpdateTypes": ["minor"],
