@@ -145,7 +145,9 @@ cargo run --release --example blunders -- "<notation d'une partie perdue>" white
   contrôlée (`/health` puis un coup) et, sur `main`, poussée avec les étiquettes `main` et `sha-…`,
   **seulement si** `src/`, `Cargo.*`, `rust-toolchain.toml`, `Dockerfile` ou `.dockerignore` ont changé : chaque image poussée
   est redéployée sur flip, et un redémarrage pendant une vague coûte des parties (vague 3).
-- `quality.yml` : couverture `cargo-llvm-cov` et rapport Clippy envoyés à SonarQube Cloud
+- `quality.yml` : `cargo deny check` (failles RustSec, licences et sources des dépendances,
+  réglages dans `deny.toml`), aussi chaque lundi pour les failles publiées entre deux commits ;
+  couverture `cargo-llvm-cov` et rapport Clippy envoyés à SonarQube Cloud
   (secret `SONAR_TOKEN`, analyse automatique désactivée côté SonarCloud).
 - Renovate tient les actions et les crates à jour.
 
