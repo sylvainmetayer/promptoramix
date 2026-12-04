@@ -1,6 +1,7 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
   "extends": ["config:recommended", "helpers:pinGitHubActionDigests"],
+  "timezone": "Europe/Paris",
   "customManagers": [
     {
       "customType": "regex",
@@ -13,9 +14,30 @@
   ],
   "packageRules": [
     {
-      "matchManagers": ["github-actions"],
-      "matchUpdateTypes": ["minor", "patch", "digest"],
+      "description": "Outillage de CI (actions, gh-actions-lock) : n'entre pas dans l'image, fusion dès que la CI passe.",
+      "matchManagers": ["github-actions", "custom.regex"],
+      "matchUpdateTypes": ["minor", "patch", "digest", "pin", "pinDigest"],
       "automerge": true
+    },
+    {
+      "description": "Ce qui entre dans l'image (crates, Rust, images de base) redéploie le bot sur flip : fusion le vendredi et le samedi seulement, au plus loin de la vague suivante. Renovate fusionne lui-même, l'automerge de GitHub ignorerait la fenêtre.",
+      "matchManagers": ["cargo", "dockerfile", "rust-toolchain"],
+      "matchUpdateTypes": ["minor", "patch", "digest", "pin", "pinDigest"],
+      "automerge": true,
+      "platformAutomerge": false,
+      "automergeSchedule": ["* * * * 5,6"]
+    },
+    {
+      "description": "Crates : trois jours de recul avant toute PR, le temps qu'une version retirée ou compromise soit repérée avant d'être déployée.",
+      "matchManagers": ["cargo"],
+      "minimumReleaseAge": "3 days"
+    },
+    {
+      "description": "Crate en 0.x : une mineure y casse l'API comme une majeure, relecture à la main.",
+      "matchManagers": ["cargo"],
+      "matchUpdateTypes": ["minor"],
+      "matchCurrentVersion": "/^0\\./",
+      "automerge": false
     }
   ]
 }
