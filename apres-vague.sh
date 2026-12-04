@@ -29,9 +29,22 @@ cargo run --release --example journal -- 5 < /tmp/coups.log >> "$book"
 sort -u -o "$book" "$book"
 
 etape "corrections des parties perdues (wave)"
-cargo run --release --example wave -- linkx-parties.json | tee -a "$book"
+# Seules les lignes absentes du fichier sont ajoutées : `wave` juge une position
+# « déjà corrigée » d'après le livre compilé (src/book.rs), pas d'après ce
+# fichier. Si make_book échoue ou est interrompu, la relance ressort donc les
+# mêmes corrections, et un doublon fait paniquer make_book.
+corrections=$(cargo run --release --example wave -- linkx-parties.json)
+if [[ -n $corrections ]]; then
+  echo "$corrections"
+  # grep sort en 1 quand toutes les lignes sont déjà là : ce n'est pas une erreur.
+  nouvelles=$(grep -vxFf "$book" <<<"$corrections" || [[ $? -eq 1 ]])
+  if [[ -n $nouvelles ]]; then
+    echo "$nouvelles" >> "$book"
+  fi
+fi
 
-# Une position déjà présente fait échouer make_book : remplacer sa ligne à la main.
+# Une position déjà présente sous une autre forme (sans `!`, ou avec d'autres
+# coups écartés) fait échouer make_book : remplacer sa ligne à la main.
 etape "livre d'ouverture (make_book --keep)"
 cargo run --release --example make_book -- 240 8 "$book" --keep
 cargo fmt

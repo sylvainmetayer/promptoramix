@@ -2,6 +2,8 @@
 name = "linkx-bot"
 version = "0.1.0"
 edition = "2024"
+# Jamais publié sur crates.io ; cargo-deny en déduit que le crate est privé.
+publish = false
 
 [dependencies]
 axum = "0.8"
