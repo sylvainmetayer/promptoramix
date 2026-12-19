@@ -2,7 +2,7 @@
 # Images épinglées par digest (Renovate les met à jour). Le compilateur est celui de
 # rust-toolchain.toml, comme en CI : rustup y ajoute clippy, rustfmt et llvm-tools au
 # build, et télécharge la version demandée si l'image en porte une autre.
-FROM rust:1.100.0-slim-bookworm@sha256:bb875b0f8ce726053e259034848c471840e96bfe591fd52556178ae9a05e6126 AS build
+FROM rust:1.100.1-slim-bookworm@sha256:5419b3197ea2d9fb5bb9ca5c1fcf7d66b8617a0867d71cd4afde89b228aefff0 AS build
 WORKDIR /app
 # flip (Hetzner cx23) et tout x86-64 récent : popcnt matériel pour count_ones.
 ENV RUSTFLAGS="-C target-cpu=x86-64-v2"
