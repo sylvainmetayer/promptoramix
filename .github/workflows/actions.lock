@@ -14,7 +14,7 @@ workflows:
         - 'actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1'
         - 'sonarsource/sonarqube-scan-action@70bad232163b09d998ea0707ee80c0ec80798c16'
         - 'swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0'
-        - 'taiki-e/install-action@8ec25d6ca4de8cb6c8261af8377a9b9bab4fa112'
+        - 'taiki-e/install-action@cb21635faa06ceaf680d847699fdb2eecaf38b39'
     '.github/workflows/verify-lockfile.yml':
         - 'actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1'
 dependencies:
@@ -53,8 +53,8 @@ dependencies:
         commit: 'sha1-d1527c8f67ef9af357290475d4af4b0fab8f12e0'
         owner_id: 580492
         repo_id: 298565987
-    'taiki-e/install-action@8ec25d6ca4de8cb6c8261af8377a9b9bab4fa112':
-        ref: 'v2.91.5'
-        commit: 'sha1-8ec25d6ca4de8cb6c8261af8377a9b9bab4fa112'
+    'taiki-e/install-action@cb21635faa06ceaf680d847699fdb2eecaf38b39':
+        ref: 'v2.91.6'
+        commit: 'sha1-cb21635faa06ceaf680d847699fdb2eecaf38b39'
         owner_id: 43724913
         repo_id: 442947557
