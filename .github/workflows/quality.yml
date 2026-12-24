@@ -63,4 +63,4 @@ jobs:
         run: cargo clippy --all-targets --locked --message-format=json > clippy.json || true
       - name: Analyse SonarQube Cloud
         if: env.SONAR_TOKEN != ''
-        uses: SonarSource/sonarqube-scan-action@70bad232163b09d998ea0707ee80c0ec80798c16 # v8
+        uses: SonarSource/sonarqube-scan-action@df8fcbf68e4d0aa897a60b23717c13dec6bfe079 # v9
