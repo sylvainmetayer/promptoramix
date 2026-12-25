@@ -5,7 +5,7 @@
 //!
 //! Chaque réponse légale (ou `--only`) joue `--lines` parties contre nous-mêmes,
 //! livre coupé des deux côtés. L'adversaire y ouvre par son meilleur coup, puis par
-//! son deuxième, etc. : une réponse qui ne tient que contre une seule suite se voit.
+//! son deuxième, etc. Les réponses qui tiennent contre ce meilleur coup sortent d'abord.
 use std::sync::Mutex;
 use std::time::Duration;
 
@@ -112,10 +112,15 @@ fn main() {
     });
 
     let mut results = results.into_inner().unwrap();
-    // À égalité de victoires, la réponse qui résiste le plus longtemps d'abord.
+    // D'abord celles qui tiennent contre le meilleur coup adverse (première ligne) : les
+    // autres gagnent parfois 15 parties sur 16 et perdent contre tout adversaire fort.
     results.sort_by_key(|(_, l)| {
         let won = l.iter().filter(|l| l.won).count();
-        std::cmp::Reverse((won, l.iter().map(|l| l.plies).sum::<usize>()))
+        std::cmp::Reverse((
+            l.first().is_some_and(|l| l.won),
+            won,
+            l.iter().map(|l| l.plies).sum::<usize>(),
+        ))
     });
     for (reply, l) in &results {
         let won = l.iter().filter(|l| l.won).count();
