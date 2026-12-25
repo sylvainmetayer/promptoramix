@@ -124,6 +124,23 @@ rejouent leurs lignes (Zelda, CNOFRA, LinkxdIn) ; écarté, toutes les autres r�
 `4Lr35` à -1 980, contre -1 388. Le livre joue donc `4Ss3`, perdant contre un jeu parfait mais inédit,
 plutôt qu'un coup qui perdra à coup sûr la même partie.
 
+Vague 10 : deux réponses n'ont jamais gagné, `4Tr27 4Tr23` (0-37) et `4Tr21 4Lr38 4Lr18 4Lsr24`
+(0-35). `replies` joue toutes nos réponses à une position jusqu'au bout, l'adversaire ouvrant par son
+meilleur coup, puis le deuxième, etc. :
+
+```bash
+cargo run --release --example replies -- "4Tr21" --ms 1000 --lines 8 --threads 6 [--only "4Lr38 4Lr34"]
+```
+
+Le nombre de victoires trompe : contre `4Tr21`, `4Lr34` gagne 15 parties sur 16 et perd la seule où
+l'adversaire joue son meilleur coup (`4Lsr33`), après quoi presque plus rien ne tient. Un livre refait
+sur quatre ouvertures avec ces bilans faisait jeu égal contre la maison, mais 2-48 contre notre
+moteur, là où l'ancien faisait 16-34. Une telle réponse ne sert donc que là où il n'y a rien à perdre :
+
+- `4Tr27` : `4Lsr15` (miroir de `4Lr34`) ; `4Lr32`, `4Lsr11`, `4Lsr13`, `4Lsr14` et `4Tr23` y ont fait 0-53 ;
+- `4Tr21 4Lr38 4Lr18` : `4Lsr14` ; `3Ir15`, `4Lr35`, `4Lsr15`, `4Ss3` et `4Lsr24` y ont fait 0-50 ;
+- `4Lsr14 4Lr37 3Ir17` : `3Lr32` ; `2r18`, `3Lr18`, `4Tr18` et `3Ir17` y ont fait 0-9.
+
 Une ligne `notation = coup` fixe une entrée sans recherche : `b = 4Lr34` rend instantané notre
 premier coup en bleu, celui que la recherche jouait déjà.
 
