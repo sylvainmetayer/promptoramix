@@ -2,7 +2,9 @@
 //! coups, une recherche plus longue donne son choix et son score ; une chute
 //! de score depuis son coup précédent est marquée « ! ». Les positions
 //! signalées sont candidates au livre (`examples/book_positions.txt`).
-//!   cargo run --release --example blunders -- "<notation>" <blue|white> [ms] [chute]
+//!   cargo run --release --example blunders -- "<notation>" <blue|white> [ms] [chute] [--json]
+//! Avec `--json`, la sortie est un seul objet `{record, player, evals}` que la
+//! page `docs/rejeu.html` affiche (score et coup de la recherche à chaque coup).
 use std::time::Duration;
 
 use linkx_bot::game::{BLUE, WHITE};
@@ -10,7 +12,9 @@ use linkx_bot::notation::{format_move, parse_move, parse_record};
 use linkx_bot::search::Searcher;
 
 fn main() {
-    let args: Vec<String> = std::env::args().collect();
+    let mut args: Vec<String> = std::env::args().collect();
+    let json = args.iter().any(|a| a == "--json");
+    args.retain(|a| a != "--json");
     let record = args.get(1).expect("une notation");
     let player = match args.get(2).map(String::as_str) {
         Some("white") | Some("w") => WHITE,
@@ -31,12 +35,15 @@ fn main() {
     s.options.book = false;
     s.options.soft_stop = 0;
     let mut previous: Option<i32> = None;
+    let mut evals = Vec::new();
+    let mut n = 0; // rang du coup, passes exclues : celui de la page de rejeu
     for token in &tokens[skip..] {
         if *token == "--" {
             played.push_str(" --");
             continue;
         }
         let m = parse_move(token).unwrap();
+        n += 1;
         if pos.to_move == player {
             let r = s.search(&pos, Duration::from_millis(ms), 64).unwrap();
             let flag = match previous {
@@ -48,16 +55,28 @@ fn main() {
             } else {
                 format!(" (recherche : {})", format_move(r.best))
             };
-            println!(
-                "{:>7}{flag}  joué {token}{other}  prof. {}  « {} »",
-                r.score,
-                r.depth,
-                played.trim()
-            );
+            evals.push(serde_json::json!({
+                "n": n, "played": format_move(m), "best": format_move(r.best),
+                "score": r.score, "depth": r.depth, "flag": !flag.is_empty(),
+            }));
+            if !json {
+                println!(
+                    "{:>7}{flag}  joué {token}{other}  prof. {}  « {} »",
+                    r.score,
+                    r.depth,
+                    played.trim()
+                );
+            }
             previous = Some(r.score);
         }
         pos.play(m).unwrap();
         played = format!("{played} {token}").trim().to_string();
+    }
+    if json {
+        let player = if player == BLUE { "blue" } else { "white" };
+        let out = serde_json::json!({ "record": record, "player": player, "evals": evals });
+        println!("{out}");
+        return;
     }
     match pos.winner() {
         Some(w) => println!("issue : {} gagne", if w == BLUE { "bleu" } else { "blanc" }),

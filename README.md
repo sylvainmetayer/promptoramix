@@ -167,7 +167,15 @@ réplique que la maison ne joue jamais. `blunders` rejoue une partie et marque �
 score vues par une recherche longue ; les positions ainsi relevées dans nos trois premiers coups
 rejoignent `examples/book_positions.txt`.
 
+**Rejouer une partie.** `docs/rejeu.html` est une page statique (aucun serveur, rien dans l'image) :
+ouvrir le fichier, coller une notation, ou charger l'export « Mes parties », le journal du serveur
+(`LINKX_JOURNAL`) ou la sortie de `blunders ... --json` (score et coup de la recherche à chaque coup
+du joueur, chutes en rouge). Flèches, `Début`/`Fin`, curseur ou clic sur un coup ; clair ou sombre. Ses règles
+sont comparées au moteur Rust position par position : `cargo build --release --bin linkx-cli`, puis
+`node docs/rejeu-verif.mjs [export.json …]`.
+
 ```bash
+cargo run --release --example blunders -- "<notation>" blue 3000 --json > partie.json
 cargo run --release --example mcts_duel -- --ms 300 --mcts-ms 1000 --threads 6 --rounds 3
 cargo run --release --example blunders -- "<notation d'une partie perdue>" white 3000
 ```
