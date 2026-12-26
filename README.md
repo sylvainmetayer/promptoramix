@@ -158,6 +158,24 @@ démontrée : `4Lsr14 4Lr37 2r17` et `… 3Ir15` (`replies` 1/8 et 4/8 pour tous
 chaque coup essayé a déjà perdu contre Dagobah, un coup neuf serait un pari), `4Lr33 3Ir13 4Lsr15`
 (`4Lsr11` fait 0-3 contre Luge, mais bat `4Lr31` en autoduel à 1 s : 6 gains, 6 nuls, 0 perte).
 
+Prolonger le livre au-delà des parties vues (vague 10, fin) : les corrections des vagues précédentes renvoient
+vers des positions qu'aucune partie n'a encore atteintes (`4Tr27 4Lsr15`, `4Tr21 4Lr38 4Lr18 4Lsr14`,
+`4Tr24 4Lsr11 4Lsr31 4Lsr18`, …). Pour chacune, les quatre meilleures réponses adverses (recherche à 3 s,
+en écartant à chaque fois le meilleur coup) donnent des positions que `make_book` analyse (240 s) ; sur 20, 12 reçoivent le coup que le moteur
+joue déjà seul (inutile, écarté). `book_test` joue le reste en paires depuis la position, coup du livre contre moteur
+seul, temps égal des deux côtés, adversaire copie du moteur sans livre dont les deux premières réponses sont
+tirées parmi ses trois meilleurs coups :
+
+```bash
+cargo run --release --example book_test -- candidats.tsv --ms 3000 --pairs 200 --threads 6 --seed0 5000
+```
+
+Seuils fixés avant de jouer : 16 paires à 2 s par entrée, gardée si la différence moyenne est d'au moins +0,05 ; puis
+200 paires fraîches à 3 s par entrée gardée, le gain étant prouvé si la borne basse de l'intervalle bootstrap à 95 % est
+au-dessus de 0 (seuil par entrée, sans correction pour le choix de 3 entrées parmi 8 ; la troisième, borne à 0,01, est la plus fragile). Résultat : trois entrées, +0,14 (0,06 à 0,22), +0,23 (0,17 à 0,29) et +0,05 (0,01 à 0,10), soit +0,14
+(0,10 à 0,18) sur 600 paires. Les parties d'une même position sont corrélées (moteurs déterministes), et
+l'adversaire est notre propre moteur : le gain réel dépend de la probabilité d'atteindre ces positions.
+
 Ces trois étapes (`wave`, `make_book --keep`, `wave` pour les victoires touchées) font partie de
 `./apres-vague.sh`.
 
