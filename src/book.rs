@@ -81,4 +81,7 @@ pub const BOOK: &[(u64, &str)] = &[
     (0x2e1830aa856ce42d, "2r15"),  // « 4Tr24 4Lsr11 3Ir15 3Ir12 2r12 » = 2r15, prof. 0
     (0x877fffe62a2aa627, "3Lr28"), // « 4Tr24 4Lsr11 2r15 3Ir12 12 2r15 3Ir14 4Lsr34 3Lr34 » sauf 4Ss6, score 999986, prof. 14
     (0x4ce12e94ffdc1668, "3L1"), // « 4Lr34 4Lsr18 3Ir14 2r14 4Ss5 3Ir19 2r19 3Lr21 » sauf 4Lr12, score 5154, prof. 15
+    (0x582c0841e113be60, "4S2"), // « 4Tr21 4Lr38 4Lsr14 2r18 4Tr12 » = 4S2, prof. 0
+    (0xa6f62e70680f51b2, "3Ir18"), // « 4Tr21 4Lr38 4Lsr14 2r18 4Ss2 » = 3Ir18, prof. 0
+    (0x72920ed48aa0c100, "2r11"), // « 4Tr24 4Lsr11 4Lsr31 4Lsr18 4Lr31 » = 2r11, prof. 0
 ];
