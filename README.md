@@ -172,7 +172,7 @@ cargo run --release --example book_test -- candidats.tsv --ms 3000 --pairs 200 -
 
 Seuils fixés avant de jouer : 16 paires à 2 s par entrée, gardée si la différence moyenne est d'au moins +0,05 ; puis
 200 paires fraîches à 3 s par entrée gardée, le gain étant prouvé si la borne basse de l'intervalle bootstrap à 95 % est
-au-dessus de 0. Résultat : trois entrées, +0,14 (0,06 à 0,22), +0,23 (0,17 à 0,29) et +0,05 (0,01 à 0,10), soit +0,14
+au-dessus de 0 (seuil par entrée, sans correction pour le choix de 3 entrées parmi 8 ; la troisième, borne à 0,01, est la plus fragile). Résultat : trois entrées, +0,14 (0,06 à 0,22), +0,23 (0,17 à 0,29) et +0,05 (0,01 à 0,10), soit +0,14
 (0,10 à 0,18) sur 600 paires. Les parties d'une même position sont corrélées (moteurs déterministes), et
 l'adversaire est notre propre moteur : le gain réel dépend de la probabilité d'atteindre ces positions.
 
