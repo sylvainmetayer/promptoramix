@@ -176,6 +176,17 @@ au-dessus de 0 (seuil par entrée, sans correction pour le choix de 3 entrées p
 (0,10 à 0,18) sur 600 paires. Les parties d'une même position sont corrélées (moteurs déterministes), et
 l'adversaire est notre propre moteur : le gain réel dépend de la probabilité d'atteindre ces positions.
 
+Deuxième passe (26/12/2026) : `extend_book` fait la première étape pour les corrections du livre d'au moins deux coups (trois réponses
+adverses, recherche de 240 s, coup gardé s'il diffère de celui du moteur). Mêmes seuils, plus une correction pour le nombre
+d'entrées jouées en preuve (intervalle à 99,4 % pour 8). Sur 12 candidats, 8 passent le tri et 6 la preuve (200 paires à
+3 s chacun) : +0,15 à +0,57, borne basse la plus faible +0,09. Mesuré sur les machines de GitHub. La
+sixième (`4Lr36 3Ir16 3Ir17 4Lsr12 4Lr16 3Lr26 3Lr28`, `2r13`, +0,32) n'est pas entrée : `wave` montre une partie gagnée
+avec `3Ir13` à cet endroit.
+
+```bash
+cargo run --release --example extend_book -- 0 1 240 3 4 > candidats.tsv
+```
+
 Ces trois étapes (`wave`, `make_book --keep`, `wave` pour les victoires touchées) font partie de
 `./apres-vague.sh`.
 
