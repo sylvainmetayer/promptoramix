@@ -16,7 +16,7 @@ RUN RUSTFLAGS="-C target-cpu=x86-64-v3" cargo build --release --locked --bin lin
 
 FROM debian:bookworm-slim@sha256:8fc23199a66929a35c183c2592c022cd5a99f07fd512fc0e1b9cee4b7329fe2c
 COPY --from=build /linkx-server-v2 /linkx-server-v3 /usr/local/bin/
-COPY docker-entrypoint.sh /usr/local/bin/docker-entrypoint.sh
+COPY --chmod=755 docker-entrypoint.sh /usr/local/bin/docker-entrypoint.sh
 ENV PORT=8080
 EXPOSE 8080
 USER nobody
