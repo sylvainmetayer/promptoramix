@@ -144,6 +144,20 @@ moteur, là où l'ancien faisait 16-34. Une telle réponse ne sert donc que là 
 Une ligne `notation = coup` fixe une entrée sans recherche : `b = 4Lr34` rend instantané notre
 premier coup en bleu, celui que la recherche jouait déjà.
 
+Vague 10, suite (export du 23/12, 400 parties) : sur 18 positions signalées par `wave`, cinq
+corrections. Deux fautes de la recherche en direct, que la recherche longue corrige (`4Tr24 4Lsr11 2r15 3Ir12 12 2r15 3Ir14 4Lsr34 3Lr34` : `4Ss6` perdait là où `3Lr28`
+gagne en 14 plis ; `4Lr34 4Lsr18 3Ir14 2r14 4Ss5 3Ir19 2r19 3Lr21` : `4Lr12`, perdant par force, au lieu
+de `3L1`, +5 154 sans gain forcé),
+`3Ir17` à la place de `2r17` (`replies` : 8/8 contre 7/8), et un coup fixé, `4Tr24 4Lsr11 3Ir15 3Ir12 2r12 = 2r15` (Haskell
+a gagné avec lui et perdu avec `3Ir15`). Les lignes `4Tr24 4Lsr11 4Lsr31 4Lr38 …`, perdues par
+force à 15 plis, remontent d'un cran : `4Lr38` fait 3-13 sur les cinq vagues, et `replies` donne
+4/8 à `4Lsr18` contre 1/8 ; le livre touche donc trois victoires contre « I don't know what I'm
+doing », seul adversaire à répondre `4Tr34`. Laissées telles quelles, sans réponse meilleure
+démontrée : `4Lsr14 4Lr37 2r17` et `… 3Ir15` (`replies` 1/8 et 4/8 pour tous les coups), `4Lsr15` et
+`4Lsr16` (le coup joué reste le meilleur), `4Tr23 4Lr37 4Lr17`, `4Tr21 4Lr38 4Lsr14` (position perdue,
+chaque coup essayé a déjà perdu contre Dagobah, un coup neuf serait un pari), `4Lr33 3Ir13 4Lsr15`
+(`4Lsr11` fait 0-3 contre Luge, mais bat `4Lr31` en autoduel à 1 s : 6 gains, 6 nuls, 0 perte).
+
 Ces trois étapes (`wave`, `make_book --keep`, `wave` pour les victoires touchées) font partie de
 `./apres-vague.sh`.
 
