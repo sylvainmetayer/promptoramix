@@ -1,0 +1,475 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Rejeu Linkx</title>
+<style>
+  :root {
+    --fond: #f6f7f9; --carte: #fff; --texte: #1b1f24; --doux: #5b6572; --bord: #c9d0d8;
+    --vide: #e8ecf0; --bleu: #2f6fd6; --blanc: #fdfdfd; --trait: #1b1f24; --dernier: #d97706;
+    --mauvais: #c62828;
+  }
+  :root[data-theme="dark"] {
+    --fond: #14171b; --carte: #1d2228; --texte: #e6e9ed; --doux: #98a2ae; --bord: #3a424c;
+    --vide: #262d35; --bleu: #4d8dff; --blanc: #e9edf2; --trait: #0c0e10; --dernier: #fbbf24;
+    --mauvais: #ff6b6b;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --fond: #14171b; --carte: #1d2228; --texte: #e6e9ed; --doux: #98a2ae; --bord: #3a424c;
+      --vide: #262d35; --bleu: #4d8dff; --blanc: #e9edf2; --trait: #0c0e10; --dernier: #fbbf24;
+      --mauvais: #ff6b6b;
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--fond); color: var(--texte); font: 15px/1.45 system-ui, sans-serif; }
+  main { max-width: 980px; margin: 0 auto; padding: 1rem; }
+  h1 { font-size: 1.3rem; margin: 0 0 .75rem; display: flex; justify-content: space-between; gap: 1rem; }
+  section { background: var(--carte); border: 1px solid var(--bord); border-radius: 8px; padding: .75rem; margin-bottom: 1rem; }
+  textarea { width: 100%; min-height: 4.5rem; font: 13px/1.4 ui-monospace, monospace; }
+  textarea, select, input, button { background: var(--carte); color: var(--texte); border: 1px solid var(--bord); border-radius: 6px; padding: .35rem .6rem; font-size: inherit; }
+  button { cursor: pointer; }
+  button:hover { border-color: var(--doux); }
+  :focus-visible { outline: 3px solid var(--dernier); outline-offset: 2px; }
+  .ligne { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; margin-top: .5rem; }
+  [hidden], svg[hidden] { display: none !important; }
+  #jeu { display: grid; grid-template-columns: minmax(280px, 520px) 1fr; gap: 1rem; }
+  @media (max-width: 760px) { #jeu { grid-template-columns: 1fr; } }
+  svg { display: block; width: 100%; height: auto; }
+  .case { stroke: var(--bord); stroke-width: 1; }
+  .j0 { fill: var(--bleu); } .j1 { fill: var(--blanc); } .jv { fill: var(--vide); }
+  .sep { stroke: var(--trait); stroke-width: 2.5; stroke-linecap: round; }
+  .dernier { fill: none; stroke: var(--dernier); stroke-width: 4; }
+  .coord { fill: var(--doux); font-size: 13px; text-anchor: middle; }
+  .repere { fill: var(--trait); font-size: 11px; text-anchor: middle; dominant-baseline: central; pointer-events: none; }
+  #infos p { margin: .25rem 0; }
+  .doux { color: var(--doux); }
+  .erreur { color: var(--mauvais); font-weight: 600; }
+  ol#coups { list-style: none; margin: .5rem 0 0; padding: 0; max-height: 9rem; overflow: auto; position: relative; display: flex; flex-wrap: wrap; gap: .3rem; }
+  ol#coups button { padding: .2rem .45rem; font-family: ui-monospace, monospace; font-size: 13px; }
+  ol#coups button[aria-current="step"] { border-color: var(--dernier); border-width: 2px; font-weight: 700; }
+  ol#coups .b::before { content: "● "; color: var(--bleu); }
+  ol#coups .w::before { content: "○ "; }
+  ol#coups .mauvais { color: var(--mauvais); }
+  input[type="range"] { flex: 1; min-width: 8rem; padding: 0; }
+  kbd { border: 1px solid var(--bord); border-bottom-width: 2px; border-radius: 4px; padding: 0 .3rem; font-size: 12px; }
+  #courbe { margin-top: .5rem; }
+  #courbe polyline { fill: none; stroke: var(--doux); stroke-width: 1.5; }
+  #courbe circle { fill: var(--doux); cursor: pointer; }
+  #courbe circle.mauvais { fill: var(--mauvais); }
+  #courbe .zero { stroke: var(--bord); }
+  #courbe .ici { stroke: var(--dernier); stroke-width: 2; }
+</style>
+</head>
+<body>
+<main>
+  <h1><span>Rejeu d'une partie Linkx</span><button id="theme" type="button" aria-label="Basculer clair ou sombre">Clair / sombre</button></h1>
+
+  <section aria-labelledby="t-charger">
+    <h2 id="t-charger" style="font-size:1rem;margin:0 0 .5rem">Charger une partie</h2>
+    <label for="notation">Notation (ou export « Mes parties », journal du serveur, sortie de <code>blunders --json</code>)</label>
+    <textarea id="notation" spellcheck="false" placeholder="4Lr34 4Lsr11 3Ir14 2r14 ..."></textarea>
+    <div class="ligne">
+      <button id="afficher" type="button">Afficher</button>
+      <label>ou un fichier <input id="fichier" type="file"></label>
+      <label>partie <select id="parties" disabled><option>—</option></select></label>
+    </div>
+    <p id="erreur" class="erreur" role="alert" hidden></p>
+  </section>
+
+  <div id="jeu" hidden>
+    <section aria-label="Plateau"><svg id="plateau" viewBox="0 0 396 396" role="img" aria-label="Plateau"></svg></section>
+    <section id="infos">
+      <div aria-live="polite">
+        <p id="titre" style="font-size:1.1rem;font-weight:600"></p>
+        <p id="trait"></p>
+        <p id="reserves" class="doux"></p>
+        <p id="eval"></p>
+      </div>
+      <svg id="courbe" viewBox="0 0 300 70" hidden aria-label="Score de la recherche à chaque coup"></svg>
+      <div class="ligne">
+        <button id="debut" type="button" aria-label="Début">⏮</button>
+        <button id="prec" type="button" aria-label="Coup précédent">◀</button>
+        <button id="suiv" type="button" aria-label="Coup suivant">▶</button>
+        <button id="fin" type="button" aria-label="Fin">⏭</button>
+        <input id="curseur" type="range" min="0" value="0" aria-label="Position dans la partie">
+      </div>
+      <p class="doux">Clavier : <kbd>←</kbd> <kbd>→</kbd> un coup, <kbd>Début</kbd> <kbd>Fin</kbd>, ou cliquer un coup ci-dessous.</p>
+      <ol id="coups"></ol>
+    </section>
+  </div>
+</main>
+
+<script id="moteur">
+// Règles du jeu, portées de src/game.rs, src/pieces.rs et src/notation.rs (vérifiées par docs/rejeu-verif.mjs).
+var N = 9;
+var NOMS = ["1", "2", "3I", "3L", "4S", "4T", "4L"];
+var BASE = [["X"], ["XX"], ["XXX"], ["XX", "X."], [".X", "XX", "X."], ["XXX", ".X."], ["XXX", "X.."]];
+
+function normaliser(cells) {
+  var mx = Math.min.apply(null, cells.map(function (c) { return c[0]; }));
+  var my = Math.min.apply(null, cells.map(function (c) { return c[1]; }));
+  return cells.map(function (c) { return [c[0] - mx, c[1] - my]; })
+    .sort(function (a, b) { return a[1] - b[1] || a[0] - b[0]; });
+}
+function transformer(shape, rotation, miroir) {
+  var cells = [];
+  BASE[shape].forEach(function (row, y) {
+    for (var x = 0; x < row.length; x++) if (row[x] === "X") cells.push([x, y]);
+  });
+  cells = normaliser(cells);
+  if (miroir) cells = normaliser(cells.map(function (c) { return [-c[0], c[1]]; }));
+  for (var i = 0; i < rotation; i++) cells = normaliser(cells.map(function (c) { return [-c[1], c[0]]; }));
+  return cells;
+}
+// Orientations distinctes, dans l'ordre de pieces.rs : sans miroir, puis avec ; rotations 0 à 3.
+var ORIENT = NOMS.map(function (_, shape) {
+  var list = [];
+  [false, true].forEach(function (miroir) {
+    for (var r = 0; r < 4; r++) {
+      var cells = transformer(shape, r, miroir), cle = JSON.stringify(cells);
+      if (list.some(function (o) { return o.cle === cle; })) continue;
+      var bas = [0, 0, 0, 0];
+      cells.forEach(function (c) { bas[c[0]] = Math.max(bas[c[0]], c[1]); });
+      list.push({ cle: cle, cells: cells, rotation: r, miroir: miroir, larg: Math.max.apply(null, cells.map(function (c) { return c[0]; })) + 1, bas: bas });
+    }
+  });
+  return list;
+});
+
+// Renvoie {shape, orient, col} ou {erreur}.
+function lireCoup(jeton) {
+  var t = jeton.trim().toLowerCase(), shape, i;
+  var tete = [["1", 0], ["2", 1], ["3i", 2], ["3l", 3], ["4s", 4], ["4t", 5], ["4l", 6]];
+  var f = tete.filter(function (h) { return t.indexOf(h[0]) === 0; })[0];
+  if (!f) return { erreur: "syntax" };
+  shape = f[1]; i = f[0].length;
+  var miroir = false, rot = 0;
+  if (t[i] === "s") { miroir = true; i++; }
+  if (t[i] === "r" || t[i] === "l") {
+    var k = t[i + 1];
+    if (!/^[1-3]$/.test(k || "")) return { erreur: "syntax" };
+    rot = t[i] === "r" ? +k : 4 - +k; i += 2;
+  }
+  if (!/^[1-9]$/.test(t[i] || "") || i + 1 !== t.length) return { erreur: "syntax" };
+  var cle = JSON.stringify(transformer(shape, rot % 4, miroir));
+  return { shape: shape, orient: ORIENT[shape].findIndex(function (o) { return o.cle === cle; }), col: +t[i] - 1 };
+}
+function ecrireCoup(m) {
+  var o = ORIENT[m.shape][m.orient];
+  return NOMS[m.shape] + (o.miroir ? "s" : "") + (o.rotation > 0 ? "r" + o.rotation : "") + (m.col + 1);
+}
+
+function nouvellePosition(premier) {
+  var inv = [[], []];
+  for (var p = 0; p < 2; p++) for (var s = 0; s < 7; s++) inv[p].push(2);
+  return { cases: new Array(81).fill(-1), pid: new Array(81).fill(0), hauts: new Array(N).fill(0),
+           inv: inv, trait: premier, issue: null };
+}
+function copier(p) {
+  return { cases: p.cases.slice(), pid: p.pid.slice(), hauts: p.hauts.slice(),
+           inv: [p.inv[0].slice(), p.inv[1].slice()], trait: p.trait, issue: p.issue };
+}
+// Cases ajoutées par la chute d'un coup, ou {erreur}.
+function chute(hauts, m) {
+  var o = ORIENT[m.shape][m.orient], c, ancre = 99;
+  if (m.col + o.larg > N) return { erreur: "horizontal-bounds" };
+  for (c = 0; c < o.larg; c++) ancre = Math.min(ancre, 8 - hauts[m.col + c] - o.bas[c]);
+  if (ancre < 0) return { erreur: "overflow" };
+  for (c = 0; c < o.larg; c++) if (ancre + o.bas[c] !== 8 - hauts[m.col + c]) return { erreur: "unsupported" };
+  return { cells: o.cells.map(function (q) { return (ancre + q[1]) * N + m.col + q[0]; }) };
+}
+function aUnCoup(pos, p) {
+  for (var s = 0; s < 7; s++) {
+    if (!pos.inv[p][s]) continue;
+    for (var oi = 0; oi < ORIENT[s].length; oi++)
+      for (var col = 0; col + ORIENT[s][oi].larg <= N; col++)
+        if (chute(pos.hauts, { shape: s, orient: oi, col: col }).cells) return true;
+  }
+  return false;
+}
+function coupsLegaux(pos, p) {
+  var out = [];
+  for (var s = 0; s < 7; s++) {
+    if (!pos.inv[p][s]) continue;
+    for (var oi = 0; oi < ORIENT[s].length; oi++)
+      for (var col = 0; col + ORIENT[s][oi].larg <= N; col++)
+        if (chute(pos.hauts, { shape: s, orient: oi, col: col }).cells) out.push(ecrireCoup({ shape: s, orient: oi, col: col }));
+  }
+  return out.sort();
+}
+function voisines(i) {
+  var x = i % N, y = (i - x) / N, out = [];
+  for (var dy = -1; dy <= 1; dy++) for (var dx = -1; dx <= 1; dx++) {
+    var nx = x + dx, ny = y + dy;
+    if ((dx || dy) && nx >= 0 && nx < N && ny >= 0 && ny < N) out.push(ny * N + nx);
+  }
+  return out;
+}
+// Zone connexe (8 voisines) de `p` qui contient `depart`.
+function zone(pos, p, depart) {
+  var vu = {}, pile = depart.filter(function (i) { return pos.cases[i] === p; });
+  pile.forEach(function (i) { vu[i] = true; });
+  for (var k = 0; k < pile.length; k++) voisines(pile[k]).forEach(function (j) {
+    if (!vu[j] && pos.cases[j] === p) { vu[j] = true; pile.push(j); }
+  });
+  return pile;
+}
+function relie(z) {
+  var g = false, d = false, h = false, b = false;
+  z.forEach(function (i) { var x = i % N, y = (i - x) / N; g = g || x === 0; d = d || x === 8; h = h || y === 0; b = b || y === 8; });
+  return (g && d) || (h && b);
+}
+function plusGrandeZone(pos, p) {
+  var vu = {}, best = 0;
+  for (var i = 0; i < 81; i++) if (pos.cases[i] === p && !vu[i]) {
+    var z = zone(pos, p, [i]); z.forEach(function (j) { vu[j] = true; });
+    best = Math.max(best, z.length);
+  }
+  return best;
+}
+// Joue un coup du joueur au trait ; renvoie {pos, ajoutees, passe} ou {erreur}.
+function jouer(pos, m, numero) {
+  if (pos.issue) return { erreur: "finished" };
+  var p = pos.trait;
+  if (!pos.inv[p][m.shape]) return { erreur: "exhausted" };
+  var d = chute(pos.hauts, m);
+  if (d.erreur) return d;
+  var n = copier(pos);
+  d.cells.forEach(function (i) { n.cases[i] = p; n.pid[i] = numero; });
+  n.inv[p][m.shape]--;
+  for (var x = 0; x < N; x++) { n.hauts[x] = 0; for (var y = 0; y < N; y++) if (n.cases[y * N + x] >= 0) n.hauts[x]++; }
+  var q = 1 - p;
+  if (relie(zone(n, p, d.cells))) n.issue = { type: "connexion", gagnant: p };
+  else if (aUnCoup(n, q)) n.trait = q;
+  else if (aUnCoup(n, p)) n.trait = p;
+  else {
+    var sc = [plusGrandeZone(n, 0), plusGrandeZone(n, 1)];
+    n.issue = { type: "blocage", scores: sc, gagnant: sc[0] > sc[1] ? 0 : sc[0] < sc[1] ? 1 : null };
+  }
+  return { pos: n, ajoutees: d.cells, passe: !n.issue && n.trait === p };
+}
+// Rejoue une notation (même lecture que parse_record). Renvoie
+// {etapes: [{jeton, joueur, ajoutees, passe, pos}], depart, erreur?: {rang, jeton, motif}}.
+function rejouer(source) {
+  var jetons = source.split(/[\s,+]+/).filter(Boolean);
+  var premier = 0;
+  if (jetons.length && /^(b|blue|w|white)$/i.test(jetons[0])) { premier = /^w/i.test(jetons.shift()) ? 1 : 0; }
+  var pos = nouvellePosition(premier), res = { etapes: [], depart: pos, premier: premier }, passeAttendue = false, n = 0;
+  for (var i = 0; i < jetons.length; i++) {
+    var j = jetons[i], err = function (motif) { res.erreur = { rang: i + 1, jeton: j, motif: motif }; return res; };
+    if (j === "--") {
+      if (!passeAttendue || pos.issue) return err("unexpected-pass");
+      passeAttendue = false; continue;
+    }
+    var m = lireCoup(j);
+    if (m.erreur) return err(m.erreur);
+    var r = jouer(pos, m, n + 1);
+    if (r.erreur) return err(r.erreur);
+    res.etapes.push({ jeton: ecrireCoup(m), joueur: pos.trait, ajoutees: r.ajoutees, passe: r.passe, pos: r.pos });
+    passeAttendue = r.passe; pos = r.pos; n++;
+  }
+  return res;
+}
+</script>
+
+<script id="page">
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var NOM = ["Bleu", "Blanc"];
+  var MOTIFS = {
+    syntax: "notation illisible", exhausted: "pièce déjà épuisée", "horizontal-bounds": "sort du plateau",
+    overflow: "dépasse le haut du plateau", unsupported: "pièce sans appui complet", finished: "partie déjà finie",
+    "unexpected-pass": "passe inattendue"
+  };
+  var partie = null, k = 0, evals = {};
+
+  var svgNS = "http://www.w3.org/2000/svg";
+  function el(tag, attrs, parent) {
+    var e = document.createElementNS(svgNS, tag);
+    for (var a in attrs) e.setAttribute(a, attrs[a]);
+    if (parent) parent.appendChild(e);
+    return e;
+  }
+
+  // ---- chargement -------------------------------------------------------
+  function erreur(msg) { $("erreur").textContent = msg || ""; $("erreur").hidden = !msg; }
+
+  function lireSource(texte) {
+    var t = texte.trim(), liste = [];
+    if (t[0] === "{") {
+      var j = JSON.parse(t);
+      if (j.format === "linkx-parties") {
+        liste = j.parties.map(function (p) {
+          return { label: (p.jouee_le || "").slice(0, 10) + " · " + p.couleur + " · " + p.adversaire + " · " + p.issue + " (" + p.nombre_coups + ")", notation: p.notation };
+        });
+      } else if (typeof j.record === "string") {
+        var ev = {};
+        (j.evals || []).forEach(function (e) { ev[e.n] = e; });
+        liste = [{ label: "partie avec évaluations", notation: j.record, evals: ev }];
+      } else throw new Error("JSON non reconnu");
+    } else if (/^\d+ \[.*?\] \w+ « /m.test(t)) {
+      // Journal du serveur : par partie, l'appel le plus long, plus la réponse donnée.
+      var jeux = Object.create(null), ordre = [];
+      t.split("\n").forEach(function (l) {
+        var m = /^\d+ \[(.*?)\] (\w+) « (.*?) » -> (\S+) /.exec(l);
+        if (!m) return;
+        var n = m[3].split(/\s+/).filter(Boolean).length;
+        if (!jeux[m[1]]) { jeux[m[1]] = null; ordre.push(m[1]); }
+        if (!jeux[m[1]] || n >= jeux[m[1]].n) jeux[m[1]] = { n: n, couleur: m[2], record: m[3], reponse: m[4] };
+      });
+      liste = ordre.filter(function (g) { return jeux[g]; }).map(function (g) {
+        var x = jeux[g];
+        return { label: "[" + g + "] " + x.couleur + " · " + x.n + " coups + réponse", notation: x.record + " " + x.reponse, tolerant: true };
+      });
+    } else {
+      liste = [{ label: "notation collée", notation: t }];
+    }
+    return liste;
+  }
+
+  var liste = [];
+  function charger(texte) {
+    erreur("");
+    try { liste = lireSource(texte); } catch (e) { return erreur("Lecture impossible : " + e.message); }
+    if (!liste.length) return erreur("Aucune partie trouvée.");
+    var s = $("parties");
+    s.innerHTML = "";
+    liste.forEach(function (g, i) { var o = document.createElement("option"); o.value = i; o.textContent = g.label; s.appendChild(o); });
+    s.disabled = liste.length < 2;
+    ouvrir(0);
+  }
+  function ouvrir(i) {
+    var g = liste[i];
+    // Réponse du journal refusée par les règles : on la garde de côté plutôt que d'échouer.
+    var r = rejouer(g.notation);
+    if (r.erreur && g.tolerant && r.erreur.rang === g.notation.split(/[\s,+]+/).filter(Boolean).length - (/^(b|blue|w|white)\s/i.test(g.notation.trim()) ? 1 : 0)) {
+      r = rejouer(g.notation.replace(/\s+\S+$/, ""));
+    }
+    partie = r; evals = g.evals || {};
+    erreur(r.erreur ? "Coup " + r.erreur.rang + " « " + r.erreur.jeton + " » refusé : " + (MOTIFS[r.erreur.motif] || r.erreur.motif) + ". Les coups d'avant restent affichables." : "");
+    $("jeu").hidden = false;
+    $("curseur").max = r.etapes.length;
+    construireListe();
+    courbe();
+    aller(0);
+  }
+
+  // ---- affichage --------------------------------------------------------
+  function mauvais(n) { return evals[n] && evals[n].flag; }
+  function construireListe() {
+    var ol = $("coups"); ol.innerHTML = "";
+    partie.etapes.forEach(function (e, i) {
+      var li = document.createElement("li"), b = document.createElement("button");
+      b.type = "button"; b.className = (e.joueur === 0 ? "b" : "w") + (mauvais(i + 1) ? " mauvais" : "");
+      b.textContent = (i + 1) + ". " + e.jeton + (mauvais(i + 1) ? " !" : "");
+      b.setAttribute("aria-label", "Coup " + (i + 1) + ", " + NOM[e.joueur] + " " + e.jeton);
+      b.onclick = function () { aller(i + 1); };
+      li.appendChild(b); ol.appendChild(li);
+    });
+  }
+
+  function courbe() {
+    var c = $("courbe"), pts = Object.keys(evals).map(Number).sort(function (a, b) { return a - b; });
+    c.innerHTML = ""; c.toggleAttribute("hidden", !pts.length);
+    if (!pts.length) return;
+    var n = Math.max(partie.etapes.length, 1), L = 300, H = 70, cap = 3000;
+    var X = function (i) { return 6 + (L - 12) * (i - 1) / Math.max(n - 1, 1); };
+    var Y = function (s) { return H / 2 - Math.max(-cap, Math.min(cap, s)) / cap * (H / 2 - 4); };
+    el("line", { x1: 0, x2: L, y1: H / 2, y2: H / 2, "class": "zero" }, c);
+    el("polyline", { points: pts.map(function (i) { return X(i) + "," + Y(evals[i].score); }).join(" ") }, c);
+    pts.forEach(function (i) {
+      var d = el("circle", { cx: X(i), cy: Y(evals[i].score), r: 3.5, "class": mauvais(i) ? "mauvais" : "" }, c);
+      d.onclick = function () { aller(i); };
+      el("title", {}, d).textContent = "coup " + i + " : " + evals[i].score;
+    });
+    c.appendChild(el("line", { id: "ici", x1: 0, x2: 0, y1: 0, y2: H, "class": "ici" }));
+    c._X = X;
+  }
+
+  function plateau(pos, dernier) {
+    var S = 44, svg = $("plateau"); svg.innerHTML = "";
+    for (var i = 0; i < 81; i++) {
+      var x = i % 9, y = (i - x) / 9, v = pos.cases[i];
+      el("rect", { x: x * S, y: y * S, width: S, height: S, "class": "case " + (v < 0 ? "jv" : "j" + v) }, svg);
+    }
+    // Contour épais entre deux pièces différentes, pour lire chaque pièce.
+    for (i = 0; i < 81; i++) {
+      x = i % 9; y = (i - x) / 9;
+      if (pos.cases[i] < 0) continue;
+      if (x < 8 && pos.cases[i + 1] >= 0 && pos.pid[i + 1] !== pos.pid[i]) el("line", { x1: (x + 1) * S, x2: (x + 1) * S, y1: y * S, y2: (y + 1) * S, "class": "sep" }, svg);
+      if (y < 8 && pos.cases[i + 9] >= 0 && pos.pid[i + 9] !== pos.pid[i]) el("line", { x1: x * S, x2: (x + 1) * S, y1: (y + 1) * S, y2: (y + 1) * S, "class": "sep" }, svg);
+    }
+    (dernier || []).forEach(function (i) {
+      var x = i % 9, y = (i - x) / 9;
+      el("rect", { x: x * S + 2, y: y * S + 2, width: S - 4, height: S - 4, "class": "dernier" }, svg);
+    });
+    for (x = 0; x < 9; x++) el("text", { x: x * S + S / 2, y: 9 * S + 14, "class": "coord" }, svg).textContent = x + 1;
+    svg.setAttribute("viewBox", "0 0 " + 9 * S + " " + (9 * S + 20));
+  }
+
+  function reserve(p, pos) {
+    var parts = [], cases = 0;
+    pos.inv[p].forEach(function (c, s) { if (c) parts.push(NOMS_COURTS[s] + (c > 1 ? "×" + c : "")); cases += c * TAILLES[s]; });
+    return NOM[p] + " : " + (parts.join(" ") || "aucune") + " (" + cases + " cases)";
+  }
+  var NOMS_COURTS = NOMS, TAILLES = [1, 2, 3, 3, 4, 4, 4];
+
+  function aller(i) {
+    k = Math.max(0, Math.min(partie.etapes.length, i));
+    var e = k ? partie.etapes[k - 1] : null, pos = e ? e.pos : partie.depart;
+    plateau(pos, e && e.ajoutees);
+    $("curseur").value = k;
+    $("titre").textContent = e ? "Coup " + k + "/" + partie.etapes.length + " : " + NOM[e.joueur] + " joue " + e.jeton
+      : "Position de départ (" + NOM[partie.premier] + " commence)";
+    var t;
+    if (pos.issue && pos.issue.type === "connexion") t = "Fin : " + NOM[pos.issue.gagnant] + " gagne par connexion.";
+    else if (pos.issue) t = "Fin : blocage, plus grandes zones " + pos.issue.scores[0] + " (bleu) contre " + pos.issue.scores[1] + " (blanc) : " +
+      (pos.issue.gagnant === null ? "nulle." : NOM[pos.issue.gagnant] + " gagne.");
+    else t = "Trait : " + NOM[pos.trait] + (e && e.passe ? " (" + NOM[1 - e.joueur] + " n'a aucun coup : " + NOM[e.joueur] + " rejoue)" : "") + ".";
+    if (k === partie.etapes.length && partie.erreur) t += " La notation s'arrête sur un coup refusé.";
+    $("trait").textContent = t;
+    $("reserves").textContent = reserve(0, pos) + " — " + reserve(1, pos);
+    var ev = evals[k], pe = $("eval");
+    pe.className = ev && ev.flag ? "erreur" : "doux";
+    pe.textContent = ev ? "Recherche à ce coup : " + (Math.abs(ev.score) > 900000 ? (ev.score > 0 ? "victoire" : "défaite") + " forcée" : "score " + ev.score) + " (prof. " + ev.depth + ")" +
+      (ev.best && ev.best !== ev.played ? ", elle aurait joué " + ev.best : ", même coup") + (ev.flag ? " — chute marquée !" : "") + "."
+      : (Object.keys(evals).length ? "Pas d'évaluation pour ce coup." : "");
+    var b = $("coups").querySelectorAll("button");
+    for (var j = 0; j < b.length; j++) { if (j === k - 1) b[j].setAttribute("aria-current", "step"); else b[j].removeAttribute("aria-current"); }
+    if (k && b[k - 1]) $("coups").scrollTop = b[k - 1].offsetTop - $("coups").clientHeight / 2;
+    var ici = $("ici");
+    if (ici && $("courbe")._X) { var xx = $("courbe")._X(Math.max(k, 1)); ici.setAttribute("x1", xx); ici.setAttribute("x2", xx); }
+  }
+
+  // ---- commandes --------------------------------------------------------
+  $("afficher").onclick = function () { charger($("notation").value); };
+  $("fichier").onchange = function (ev) {
+    var f = ev.target.files[0];
+    if (f) f.text().then(function (t) { $("notation").value = t.length < 20000 ? t : ""; charger(t); });
+  };
+  $("parties").onchange = function (ev) { ouvrir(+ev.target.value); };
+  $("debut").onclick = function () { aller(0); };
+  $("prec").onclick = function () { aller(k - 1); };
+  $("suiv").onclick = function () { aller(k + 1); };
+  $("fin").onclick = function () { aller(partie.etapes.length); };
+  $("curseur").oninput = function (ev) { aller(+ev.target.value); };
+  document.addEventListener("keydown", function (ev) {
+    var cible = ev.target.tagName;
+    if (!partie || ev.altKey || ev.ctrlKey || ev.metaKey || /^(TEXTAREA|SELECT|INPUT)$/.test(cible)) return;
+    var d = { ArrowLeft: k - 1, ArrowRight: k + 1, Home: 0, End: partie.etapes.length }[ev.key];
+    if (d === undefined) return;
+    ev.preventDefault(); aller(d);
+  });
+  $("theme").onclick = function () {
+    var r = document.documentElement, sombre = r.dataset.theme ? r.dataset.theme === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
+    r.dataset.theme = sombre ? "light" : "dark";
+  };
+  var d = location.hash.slice(1);
+  if (d) { try { $("notation").value = decodeURIComponent(d); charger($("notation").value); } catch (e) { erreur("Adresse illisible."); } }
+})();
+</script>
+</body>
+</html>
