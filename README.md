@@ -145,9 +145,9 @@ Une ligne `notation = coup` fixe une entrée sans recherche : `b = 4Lr34` rend i
 premier coup en bleu, celui que la recherche jouait déjà.
 
 Vague 10, suite (export du 23/12, 400 parties) : sur 18 positions signalées par `wave`, cinq
-corrections. Deux fautes de la recherche en direct, dans des positions que la recherche longue
-gagne de force (`4Tr24 4Lsr11 2r15 3Ir12 12 2r15 3Ir14 4Lsr34 3Lr34` : `4Ss6` perdait là où `3Lr28`
-gagne en 14 plis ; `4Lr34 4Lsr18 3Ir14 2r14 4Ss5 3Ir19 2r19 3Lr21` : `4Lr12` au lieu de `3L1`),
+corrections. Deux fautes de la recherche en direct, que la recherche longue corrige (`4Tr24 4Lsr11 2r15 3Ir12 12 2r15 3Ir14 4Lsr34 3Lr34` : `4Ss6` perdait là où `3Lr28`
+gagne en 14 plis ; `4Lr34 4Lsr18 3Ir14 2r14 4Ss5 3Ir19 2r19 3Lr21` : `4Lr12`, perdant par force, au lieu
+de `3L1`, +5 154 sans gain forcé),
 `3Ir17` à la place de `2r17` (`replies` : 8/8 contre 7/8), et un coup fixé, `4Tr24 4Lsr11 3Ir15 3Ir12 2r12 = 2r15` (Haskell
 a gagné avec lui et perdu avec `3Ir15`). Les lignes `4Tr24 4Lsr11 4Lsr31 4Lr38 …`, perdues par
 force à 15 plis, remontent d'un cran : `4Lr38` fait 3-13 sur les cinq vagues, et `replies` donne
