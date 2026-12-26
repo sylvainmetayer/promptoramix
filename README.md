@@ -188,6 +188,11 @@ cargo run --release --example blunders -- "<notation d'une partie perdue>" white
 
 En ligne sur <https://promptoramix.sylvain.cloud>.
 
+L'image embarque deux binaires, `linkx-server-v3` (x86-64-v3 : AVX2, BMI2, LZCNT ; 8 % de temps en moins sur
+la recherche, mêmes nœuds et mêmes scores) et `linkx-server-v2`. `docker-entrypoint.sh` lance le premier si
+`/proc/cpuinfo` annonce toutes ses instructions, le second sinon : un hôte qui changerait de processeur ne
+fait pas planter le service. La CI tourne sur un processeur récent : elle ne passe jamais par le repli.
+
 Aucun redéploiement du mercredi soir au jeudi midi (vague de 0 h à 12 h, heure de Paris) : un
 conteneur qui redémarre perd l'appel en cours, et le proxy peut répondre à sa place.
 
