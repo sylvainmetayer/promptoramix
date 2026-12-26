@@ -34,6 +34,7 @@
   button:hover { border-color: var(--doux); }
   :focus-visible { outline: 3px solid var(--dernier); outline-offset: 2px; }
   .ligne { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; margin-top: .5rem; }
+  [hidden], svg[hidden] { display: none !important; }
   #jeu { display: grid; grid-template-columns: minmax(280px, 520px) 1fr; gap: 1rem; }
   @media (max-width: 760px) { #jeu { grid-template-columns: 1fr; } }
   svg { display: block; width: 100%; height: auto; }
@@ -46,7 +47,7 @@
   #infos p { margin: .25rem 0; }
   .doux { color: var(--doux); }
   .erreur { color: var(--mauvais); font-weight: 600; }
-  ol#coups { list-style: none; margin: .5rem 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: .3rem; }
+  ol#coups { list-style: none; margin: .5rem 0 0; padding: 0; max-height: 9rem; overflow: auto; position: relative; display: flex; flex-wrap: wrap; gap: .3rem; }
   ol#coups button { padding: .2rem .45rem; font-family: ui-monospace, monospace; font-size: 13px; }
   ol#coups button[aria-current="step"] { border-color: var(--dernier); border-width: 2px; font-weight: 700; }
   ol#coups .b::before { content: "● "; color: var(--bleu); }
@@ -80,11 +81,13 @@
 
   <div id="jeu" hidden>
     <section aria-label="Plateau"><svg id="plateau" viewBox="0 0 396 396" role="img" aria-label="Plateau"></svg></section>
-    <section id="infos" aria-live="polite">
-      <p id="titre" style="font-size:1.1rem;font-weight:600"></p>
-      <p id="trait"></p>
-      <p id="reserves" class="doux"></p>
-      <p id="eval"></p>
+    <section id="infos">
+      <div aria-live="polite">
+        <p id="titre" style="font-size:1.1rem;font-weight:600"></p>
+        <p id="trait"></p>
+        <p id="reserves" class="doux"></p>
+        <p id="eval"></p>
+      </div>
       <svg id="courbe" viewBox="0 0 300 70" hidden aria-label="Score de la recherche à chaque coup"></svg>
       <div class="ligne">
         <button id="debut" type="button" aria-label="Début">⏮</button>
@@ -309,7 +312,7 @@ function rejouer(source) {
       } else throw new Error("JSON non reconnu");
     } else if (/^\d+ \[.*?\] \w+ « /m.test(t)) {
       // Journal du serveur : par partie, l'appel le plus long, plus la réponse donnée.
-      var jeux = {}, ordre = [];
+      var jeux = Object.create(null), ordre = [];
       t.split("\n").forEach(function (l) {
         var m = /^\d+ \[(.*?)\] (\w+) « (.*?) » -> (\S+) /.exec(l);
         if (!m) return;
@@ -342,7 +345,7 @@ function rejouer(source) {
     var g = liste[i];
     // Réponse du journal refusée par les règles : on la garde de côté plutôt que d'échouer.
     var r = rejouer(g.notation);
-    if (r.erreur && g.tolerant && r.erreur.rang === g.notation.split(/\s+/).length) {
+    if (r.erreur && g.tolerant && r.erreur.rang === g.notation.split(/[\s,+]+/).filter(Boolean).length - (/^(b|blue|w|white)\s/i.test(g.notation.trim()) ? 1 : 0)) {
       r = rejouer(g.notation.replace(/\s+\S+$/, ""));
     }
     partie = r; evals = g.evals || {};
@@ -370,7 +373,7 @@ function rejouer(source) {
 
   function courbe() {
     var c = $("courbe"), pts = Object.keys(evals).map(Number).sort(function (a, b) { return a - b; });
-    c.innerHTML = ""; c.hidden = !pts.length;
+    c.innerHTML = ""; c.toggleAttribute("hidden", !pts.length);
     if (!pts.length) return;
     var n = Math.max(partie.etapes.length, 1), L = 300, H = 70, cap = 3000;
     var X = function (i) { return 6 + (L - 12) * (i - 1) / Math.max(n - 1, 1); };
@@ -436,7 +439,7 @@ function rejouer(source) {
       : (Object.keys(evals).length ? "Pas d'évaluation pour ce coup." : "");
     var b = $("coups").querySelectorAll("button");
     for (var j = 0; j < b.length; j++) { if (j === k - 1) b[j].setAttribute("aria-current", "step"); else b[j].removeAttribute("aria-current"); }
-    if (k && b[k - 1]) b[k - 1].scrollIntoView({ block: "nearest" });
+    if (k && b[k - 1]) $("coups").scrollTop = b[k - 1].offsetTop - $("coups").clientHeight / 2;
     var ici = $("ici");
     if (ici && $("courbe")._X) { var xx = $("courbe")._X(Math.max(k, 1)); ici.setAttribute("x1", xx); ici.setAttribute("x2", xx); }
   }
@@ -465,7 +468,7 @@ function rejouer(source) {
     r.dataset.theme = sombre ? "light" : "dark";
   };
   var d = location.hash.slice(1);
-  if (d) { $("notation").value = decodeURIComponent(d); charger($("notation").value); }
+  if (d) { try { $("notation").value = decodeURIComponent(d); charger($("notation").value); } catch (e) { erreur("Adresse illisible."); } }
 })();
 </script>
 </body>

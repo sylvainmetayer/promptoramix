@@ -3,6 +3,7 @@
 //   node docs/rejeu-verif.mjs [export-parties.json | notations.txt …]   (sans argument : parties aléatoires)
 import { spawnSync } from 'node:child_process'
 import { readFileSync } from 'node:fs'
+import { fileURLToPath } from 'node:url'
 import vm from 'node:vm'
 
 const html = readFileSync(new URL('./rejeu.html', import.meta.url), 'utf8')
@@ -21,7 +22,8 @@ const ligne = (notation) => {
 const games = []
 for (const f of process.argv.slice(2)) {
   const t = readFileSync(f, 'utf8')
-  games.push(...(t.trimStart().startsWith('{') ? JSON.parse(t).parties.map((p) => p.notation) : t.split('\n')))
+  const j = t.trimStart().startsWith('{') ? JSON.parse(t) : null
+  games.push(...(j ? (j.parties ? j.parties.map((p) => p.notation) : [j.record]) : t.split('\n')))
 }
 if (!process.argv[2]) {
   let seed = 7
@@ -44,8 +46,12 @@ for (const g of games) {
   const tokens = g.split(/\s+/).filter(Boolean)
   for (let n = 1; n <= tokens.length; n++) if (tokens[n - 1] !== '--') prefixes.push(tokens.slice(0, n).join(' '))
 }
-const bin = new URL('../target/release/linkx-cli', import.meta.url).pathname
+const bin = fileURLToPath(new URL('../target/release/linkx-cli', import.meta.url))
 const out = spawnSync(bin, ['--legal'], { input: prefixes.join('\n') + '\n', encoding: 'utf8', maxBuffer: 1 << 29 })
+if (out.error || out.status !== 0) {
+  console.error(`linkx-cli --legal a échoué (${out.error?.message ?? out.stderr}) : cargo build --release --bin linkx-cli`)
+  process.exit(2)
+}
 const got = out.stdout.trimEnd().split('\n')
 let bad = 0
 prefixes.forEach((p, i) => {
