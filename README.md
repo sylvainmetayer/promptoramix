@@ -188,6 +188,11 @@ réponses adverses, mêmes seuils et même correction (23 entrées en preuve, in
 passent le tri et 16 la preuve : +0,11 à +0,65, borne basse la plus faible +0,04. Trois ont moins de 200 paires (30, 60
 et 150) : dans les autres lots, le moteur jouait déjà ce coup seul. Une n'est pas entrée (`4Lr36 3Ir16 3Ir17`, `4Lsr14`, +0,39) : `wave` montre une partie gagnée avec `4Lsr12`.
 
+Quatrième passe (27/12/2026) : six réponses adverses, sans les 61 positions déjà essayées, mêmes seuils et même correction
+(16 entrées en preuve, intervalle à 99,7 %). Sur 33 candidats, 32 joués, 16 passent le tri et 11 la preuve : +0,11 à
++0,42, borne basse la plus faible +0,05. Une a 40 paires au lieu de 200, le moteur jouant déjà ce coup seul dans les
+autres lots ; trois autres n'ont pas été jouées pour cette raison et ne sont pas entrées.
+
 ```bash
 cargo run --release --example extend_book -- 0 1 240 3 4 > candidats.tsv
 ```

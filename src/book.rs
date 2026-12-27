@@ -104,4 +104,15 @@ pub const BOOK: &[(u64, &str)] = &[
     (0xf459c8f658f87650, "3Lr34"),  // « 4Lsr15 3Ir16 4Lsr13 4Lr14 3Ir16 » = 3Lr34, prof. 0
     (0x8126b84ce81853d9, "3Ir13"),  // « 4Lr38 4Lsr15 4Lsr12 » = 3Ir13, prof. 0
     (0xb317062ad098271e, "4Sr13"),  // « 3Lr28 4Lr32 4Lr36 3Ir12 3Ir12 » = 4Sr13, prof. 0
+    (0xe5a01958c8f98130, "3Ir15"),  // « 4Lsr14 4Lr37 17 4Lr32 12 » = 3Ir15, prof. 0
+    (0xacb1be715773d664, "4Tr12"), // « 4Tr21 4Lsr17 4Lsr14 3Ir18 3Ir18 2r15 4Ss2 » = 4Tr12, prof. 0
+    (0x47ef400b876c1a29, "3Ir15"), // « 4Tr21 4Lr38 4Lsr14 2r18 4Tr12 4S2 3Ir18 » = 3Ir15, prof. 0
+    (0x334f57574794d95f, "4Tr31"), // « 4Tr22 4Lsr17 4Lsr15 3Ir18 3Ir18 4Ss3 4S1 » = 4Tr31, prof. 0
+    (0x7dabcdfa48cd236b, "3Ir15"), // « 4Lsr14 4Lr37 2r17 4Lsr11 2r12 » = 3Ir15, prof. 0
+    (0xa9758dff9c2fd472, "3L1"),   // « 4Tr21 4Lsr17 4Lsr14 3Ir18 3Ir18 2r15 4S1 » = 3L1, prof. 0
+    (0x5496ef52184ff600, "2r14"), // « 3Lr23 4Lr38 3Ir14 3Ir18 2r18 3Lr26 4Tr36 4Ssr11 3Lr32 » = 2r14, prof. 0
+    (0xa1d427465f0032de, "2r13"), // « 4Lr36 3Ir16 3Ir17 4Lsr12 4Lr16 3Lr26 3Lr38 » = 2r13, prof. 0
+    (0xbba8988b83d0f7c3, "4Ss3"), // « 4Tr22 4Lsr17 4Lsr15 3Ir18 3Ir18 4Ss3 4Tr31 » = 4Ss3, prof. 0
+    (0x308a2fdd28f62c98, "2r17"), // « 4Lsr14 4Lr37 2r17 4Lsr11 4Ss8 » = 2r17, prof. 0
+    (0x512508c1fd4233fe, "3Ir13"), // « 4Lsr14 4Lr37 4Lr17 4Lsr12 3Ir18 » = 3Ir13, prof. 0
 ];
