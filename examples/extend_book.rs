@@ -30,7 +30,8 @@ fn main() {
         .lines()
         .filter_map(|l| {
             let record = l.split(['!', '=']).next().unwrap().trim();
-            (l.contains(['!', '=']) && record.contains(' ')).then(|| record.to_string())
+            (!l.starts_with('#') && !l.contains(['!', '=']) && !record.is_empty())
+                .then(|| record.to_string())
         })
         .enumerate()
         .filter(|(i, _)| *i as u64 % parts == part)
@@ -41,7 +42,7 @@ fn main() {
     let mut todo: Vec<(String, Position)> = Vec::new();
     for base in bases {
         let mut pos = parse_record(&base).unwrap();
-        let ours = book_lookup(&pos).expect("correction absente du livre");
+        let ours = book_lookup(&pos).expect("position absente du livre");
         pos.play(ours).unwrap();
         if pos.outcome.is_some() {
             continue;
