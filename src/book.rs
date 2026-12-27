@@ -115,4 +115,5 @@ pub const BOOK: &[(u64, &str)] = &[
     (0xbba8988b83d0f7c3, "4Ss3"), // « 4Tr22 4Lsr17 4Lsr15 3Ir18 3Ir18 4Ss3 4Tr31 » = 4Ss3, prof. 0
     (0x308a2fdd28f62c98, "2r17"), // « 4Lsr14 4Lr37 2r17 4Lsr11 4Ss8 » = 2r17, prof. 0
     (0x512508c1fd4233fe, "3Ir13"), // « 4Lsr14 4Lr37 4Lr17 4Lsr12 3Ir18 » = 3Ir13, prof. 0
+    (0xe2ac8671cb9edbb4, "4S7"),  // « 4Lsr14 4Lr37 4Lr17 4Lsr12 3Lr27 » = 4S7, prof. 0
 ];

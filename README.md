@@ -193,6 +193,10 @@ Quatrième passe (27/12/2026) : six réponses adverses, sans les 61 positions d�
 +0,42, borne basse la plus faible +0,05. Une a 40 paires au lieu de 200, le moteur jouant déjà ce coup seul dans les
 autres lots ; trois autres n'ont pas été jouées pour cette raison et ne sont pas entrées.
 
+Cinquième passe (27/12/2026) : graines à partir de 40000, sans les 94 positions déjà essayées. Sur dix candidats, un seul
+passe le tri, puis la preuve : +0,35 sur 200 paires, borne basse +0,29. La méthode ne trouve presque plus rien : inutile
+de la relancer avant d'avoir de nouvelles parties.
+
 ```bash
 cargo run --release --example extend_book -- 0 1 240 3 4 > candidats.tsv
 ```
