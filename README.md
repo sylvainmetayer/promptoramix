@@ -194,8 +194,12 @@ Quatrième passe (27/12/2026) : six réponses adverses, sans les 61 positions d�
 autres lots ; trois autres n'ont pas été jouées pour cette raison et ne sont pas entrées.
 
 Cinquième passe (27/12/2026) : graines à partir de 40000, sans les 94 positions déjà essayées. Sur dix candidats, huit joués, un seul
-passe le tri, puis la preuve : +0,35 sur 200 paires, borne basse +0,29. La méthode ne trouve presque plus rien : inutile
-de la relancer avant d'avoir de nouvelles parties.
+passe le tri, puis la preuve : +0,35 sur 200 paires, borne basse +0,29.
+
+Sixième passe (27/12/2026) : seulement les 49 positions du livre que `wave` n'a jamais fait corriger, graines de preuve à
+partir de 60000. Onze candidats passent le tri, sept la preuve : de +0,14 à +0,55 par paire (170 à 200 paires, bornes basses de
++0,07 à +0,45, corrigées pour onze essais). Aucune des sept n'est atteinte par une partie gagnée de l'export du 25/12. Toutes les
+entrées du livre sont maintenant passées par la méthode : la relancer demande de nouvelles parties.
 
 ```bash
 cargo run --release --example extend_book -- 0 1 240 3 4 > candidats.tsv
