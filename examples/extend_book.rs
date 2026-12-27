@@ -37,6 +37,7 @@ fn main() {
         .map(|(_, r)| r)
         .collect();
     let mut seen = HashSet::new();
+    let tried: HashSet<&str> = include_str!("deja_essayes.txt").lines().collect();
     let mut todo: Vec<(String, Position)> = Vec::new();
     for base in bases {
         let mut pos = parse_record(&base).unwrap();
@@ -55,7 +56,9 @@ fn main() {
             next.play(r.best).unwrap();
             if next.outcome.is_none() && !in_book(&next) && seen.insert(next.key) {
                 let record = format!("{base} {} {}", format_move(ours), format_move(r.best));
-                todo.push((record, next));
+                if !tried.contains(record.as_str()) {
+                    todo.push((record, next));
+                }
             }
         }
     }
