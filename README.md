@@ -183,6 +183,11 @@ d'entrées jouées en preuve (intervalle à 99,4 % pour 8). Sur 12 candidats, 8 
 sixième (`4Lr36 3Ir16 3Ir17 4Lsr12 4Lr16 3Lr26 3Lr28`, `2r13`, +0,32) n'est pas entrée : `wave` montre une partie gagnée
 avec `3Ir13` à cet endroit.
 
+Troisième passe (27/12/2026) : toutes les positions déjà vues sans correction et les 8 entrées les plus récentes, quatre
+réponses adverses, mêmes seuils et même correction (23 entrées en preuve, intervalle à 99,8 %). Sur 49 candidats, 47 joués, 23
+passent le tri et 16 la preuve : +0,11 à +0,65, borne basse la plus faible +0,04. Trois ont moins de 200 paires (30, 60
+et 150) : dans les autres lots, le moteur jouait déjà ce coup seul. Une n'est pas entrée (`4Lr36 3Ir16 3Ir17`, `4Lsr14`, +0,39) : `wave` montre une partie gagnée avec `4Lsr12`.
+
 ```bash
 cargo run --release --example extend_book -- 0 1 240 3 4 > candidats.tsv
 ```
