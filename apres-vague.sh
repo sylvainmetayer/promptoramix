@@ -30,9 +30,10 @@ etape "journal de production (flip)"
   -a "src=/opt/apps/promptoramix/journal/coups.log dest=/tmp/coups.log flat=true")
 
 etape "positions du journal absentes du livre (depuis le $depuis)"
-avant=$(wc -l < "$book")
 awk -v debut="$debut" '$1 >= debut' /tmp/coups.log > /tmp/coups-vague.log
 echo "$(wc -l < /tmp/coups-vague.log) appels dans la vague" >&2
+# Un fichier retouché à la main sans fin de ligne collerait le premier ajout.
+sed -i -e '$a\' "$book"
 cargo run --release --example journal -- 5 < /tmp/coups-vague.log >> "$book"
 sort -u -o "$book" "$book"
 
@@ -51,7 +52,16 @@ if [[ -n $corrections ]]; then
   fi
 fi
 
-nouvelles=$(($(wc -l < "$book") - avant))
+# `P` à côté de `P ! coups` (ou `P = coup`) ferait échouer make_book : le journal
+# la ressort tant que la correction n'est pas compilée.
+awk -F' [!=] ' 'NR == FNR { if (NF > 1) seule[$1]; next } NF > 1 || !($0 in seule)' \
+  "$book" "$book" > /tmp/book-vague.txt
+cp /tmp/book-vague.txt "$book"
+
+# À calculer : les lignes sans entrée dans src/book.rs, comme pour --keep (les
+# coups imposés `=` ne coûtent rien). Juste aussi quand on relance la routine.
+nouvelles=$(sed -E '/ = /d; s/^(.*) ! (.*)$/« \1 » sauf \2/; t; s/.*/« & »/' "$book" |
+  grep -cvxFf <(sed -nE 's|.*// (.*), prof\..*|\1|p' src/book.rs | sed 's/, score [^,]*$//') || true)
 echo "$nouvelles position(s) à calculer, environ $((nouvelles * 4)) min" >&2
 if [[ ${LIVRE:-oui} == non ]]; then
   echo "LIVRE=non : arrêt avant le calcul du livre." >&2

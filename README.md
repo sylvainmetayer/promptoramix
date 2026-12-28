@@ -89,7 +89,7 @@ combien de temps il prendrait (4 min sur 8 cœurs par position, à lancer plutô
    puis `journal -- 5` ajoute à `examples/book_positions.txt` les positions non couvertes, puis `sort -u` ;
 3. `wave` y ajoute les corrections des parties perdues (ci-dessous), affichées au passage ;
    une ligne déjà au fichier n'est pas ajoutée deux fois, la routine se relance donc telle quelle
-   après un échec de `make_book` ;
+   après un échec de `make_book` ; une position nue doublée par sa correction est retirée ;
 4. `make_book -- 240 8 … --keep` puis `cargo fmt` ;
 5. `wave` à nouveau : s'arrête si une victoire est touchée par le livre, à examiner à la main ;
 6. `cargo test --release`, qui vérifie que chaque entrée du livre est légale.
