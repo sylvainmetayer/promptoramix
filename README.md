@@ -81,13 +81,15 @@ le livre ne couvre pas, et `make_book` les analyse.
 
 Après chaque vague, `./apres-vague.sh` enchaîne toute la routine et s'arrête à la première erreur
 (prérequis : l'export « Mes parties » dans `linkx-parties.json` ; `HOMELAB`, `~/Documents/homelab`
-par défaut, pour ansible) :
+par défaut, pour ansible). `LIVRE=non ./apres-vague.sh` s'arrête avant le calcul du livre et dit
+combien de temps il prendrait (4 min sur 8 cœurs par position, à lancer plutôt sur GitHub) :
 
 1. récupère le journal de flip dans `/tmp/coups.log` (ansible `fetch`) ;
-2. `journal -- 5` ajoute à `examples/book_positions.txt` les positions non couvertes, puis `sort -u` ;
+2. ne garde que les appels de la vague (`DEPUIS=2026-12-31`, par défaut le jeudi le plus récent),
+   puis `journal -- 5` ajoute à `examples/book_positions.txt` les positions non couvertes, puis `sort -u` ;
 3. `wave` y ajoute les corrections des parties perdues (ci-dessous), affichées au passage ;
    une ligne déjà au fichier n'est pas ajoutée deux fois, la routine se relance donc telle quelle
-   après un échec de `make_book` ;
+   après un échec de `make_book` ; une position nue doublée par sa correction est retirée ;
 4. `make_book -- 240 8 … --keep` puis `cargo fmt` ;
 5. `wave` à nouveau : s'arrête si une victoire est touchée par le livre, à examiner à la main ;
 6. `cargo test --release`, qui vérifie que chaque entrée du livre est légale.
