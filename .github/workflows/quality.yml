@@ -44,7 +44,8 @@ jobs:
     name: Couverture & SonarQube
     runs-on: ubuntu-latest
     env:
-      SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+      # Le jeton lui-même ne va qu'à l'analyse : les tests exécutent du code de dépendances.
+      HAS_SONAR_TOKEN: ${{ secrets.SONAR_TOKEN != '' }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
@@ -62,5 +63,7 @@ jobs:
       - name: Rapport Clippy pour SonarQube
         run: cargo clippy --all-targets --locked --message-format=json > clippy.json || true
       - name: Analyse SonarQube Cloud
-        if: env.SONAR_TOKEN != ''
+        if: env.HAS_SONAR_TOKEN == 'true'
+        env:
+          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
         uses: SonarSource/sonarqube-scan-action@df8fcbf68e4d0aa897a60b23717c13dec6bfe079 # v9
