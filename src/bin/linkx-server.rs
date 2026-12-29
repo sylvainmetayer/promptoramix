@@ -9,7 +9,7 @@ use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
 
 use axum::Router;
 use axum::body::Bytes;
-use axum::extract::State;
+use axum::extract::{DefaultBodyLimit, State};
 use axum::http::{HeaderMap, StatusCode};
 use axum::response::{IntoResponse, Json};
 use hmac::{Hmac, KeyInit, Mac};
@@ -45,6 +45,13 @@ const DEFAULT_MARGIN_MS: u64 = 1500;
 const MAX_SEARCHES: usize = 2;
 const TT_BITS: u32 = 20;
 const OVERFLOW_TT_BITS: u32 = 14;
+/// Le corps est lu avant que la signature soit vérifiée : une partie entière
+/// tient dans quelques Kio, et les 2 Mio d'axum, envoyés par cent inconnus à la
+/// fois, dépasseraient la mémoire du conteneur.
+const MAX_BODY: usize = 64 * 1024;
+/// Un appel sans signature valide peut venir de n'importe qui : une ligne par
+/// minute suffit au diagnostic et ne remplit pas le disque.
+const REFUSAL_LOG_EVERY: Duration = Duration::from_secs(60);
 
 struct Config {
     secret: Option<String>,
@@ -57,6 +64,8 @@ struct Config {
     /// Fichier où chaque appel est consigné (`LINKX_JOURNAL`), sur un volume
     /// qui survit aux redéploiements : il nourrit le livre d'ouverture.
     journal: Option<PathBuf>,
+    /// Dernier refus de signature consigné.
+    refusal_logged: Mutex<Option<Instant>>,
 }
 
 /// Recherches gardées d'un appel à l'autre, par partie (champ `game`) : table
@@ -236,6 +245,16 @@ fn env_number(name: &str, default: u64) -> u64 {
 }
 
 impl Config {
+    /// Vrai au plus une fois par minute : ce refus de signature est à consigner.
+    fn refusal_due(&self) -> bool {
+        let mut last = self.refusal_logged.lock().unwrap();
+        let due = last.is_none_or(|t| t.elapsed() >= REFUSAL_LOG_EVERY);
+        if due {
+            *last = Some(Instant::now());
+        }
+        due
+    }
+
     fn from_env() -> Self {
         Config {
             secret: std::env::var("LINKX_SECRET").ok().filter(|s| !s.is_empty()),
@@ -249,6 +268,7 @@ impl Config {
                 .ok()
                 .filter(|s| !s.is_empty())
                 .map(PathBuf::from),
+            refusal_logged: Mutex::new(None),
         }
     }
 
@@ -308,7 +328,9 @@ async fn play(
     if let Some(secret) = &config.secret
         && !signature_ok(secret, &headers, &body)
     {
-        log(&config, "signature refusée -> 401".into());
+        if config.refusal_due() {
+            log(&config, "signature refusée -> 401".into());
+        }
         return reply(StatusCode::UNAUTHORIZED, json!({ "error": "signature" }));
     }
     let Ok(req) = serde_json::from_slice::<MoveRequest>(&body) else {
@@ -457,6 +479,7 @@ fn app(config: Arc<Config>) -> Router {
     Router::new()
         .route("/health", axum::routing::get(|| async { "ok" }))
         .fallback(axum::routing::post(play))
+        .layer(DefaultBodyLimit::max(MAX_BODY))
         .with_state(config)
 }
 
@@ -558,6 +581,7 @@ mod tests {
             // Une réflexion en cours retarde la fin du test jusqu'à `PONDER_MAX`.
             ponder: false,
             journal: None,
+            refusal_logged: Mutex::new(None),
         })
     }
 
@@ -688,6 +712,22 @@ mod tests {
         let written = read_journal(&path).await;
         let _ = std::fs::remove_file(&path);
         assert!(written.contains("signature refusée -> 401"), "{written}");
+    }
+
+    #[test]
+    fn refusals_are_logged_once_a_minute() {
+        let config = config(Some("k"));
+        assert!(config.refusal_due());
+        assert!(!config.refusal_due());
+        *config.refusal_logged.lock().unwrap() = Instant::now().checked_sub(REFUSAL_LOG_EVERY);
+        assert!(config.refusal_due());
+    }
+
+    #[tokio::test]
+    async fn oversized_body_is_refused_before_the_signature() {
+        let body = "x".repeat(MAX_BODY + 1);
+        let (status, _) = post(config(Some("k")), &body, HeaderMap::new()).await;
+        assert_eq!(status, StatusCode::PAYLOAD_TOO_LARGE);
     }
 
     #[test]

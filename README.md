@@ -50,7 +50,7 @@ recherche par requête ; la plateforme envoie au plus deux requêtes simultanée
 recherche est gardée d'un appel à l'autre, 0 pour repartir de zéro à chaque coup), `LINKX_PONDER`
 (1 : réflexion pendant le tour adverse, 0 pour la couper), `LINKX_JOURNAL` (absent : chemin d'un
 fichier où chaque appel est ajouté, horodaté, en plus de la sortie d'erreur, après la réponse ; les
-appels refusés en 400, 401 ou 409 y figurent aussi).
+appels refusés en 400 ou 409 y figurent aussi, les 401 une fois par minute au plus).
 
 ## Banc de duel
 
