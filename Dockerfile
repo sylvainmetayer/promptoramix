@@ -2,7 +2,7 @@
 # Images épinglées par digest (Renovate les met à jour). Le compilateur est celui de
 # rust-toolchain.toml, comme en CI : rustup y ajoute clippy, rustfmt et llvm-tools au
 # build, et télécharge la version demandée si l'image en porte une autre.
-FROM rust:1.100.1-slim-bookworm@sha256:47145dcd375f5f2a29b245a79009b5a341c6001cf42e9bff5f5e5ab9f4abf16a AS build
+FROM rust:1.101.0-slim-bookworm@sha256:caa025454039d15b7ee1b7b546feda744fd691614fb9a9299c92b33459e0d7de AS build
 WORKDIR /app
 # Deux binaires, même source : x86-64-v3 (AVX2, BMI2, LZCNT : 8 % de temps en moins
 # sur la recherche, mêmes nœuds et mêmes scores) et x86-64-v2 (popcnt matériel) pour
