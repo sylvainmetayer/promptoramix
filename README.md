@@ -203,6 +203,21 @@ partir de 60000. Onze candidats passent le tri, sept la preuve : de +0,14 à +0,
 +0,07 à +0,45, corrigées pour onze essais). Aucune des sept n'est atteinte par une partie gagnée de l'export du 25/12. Toutes les
 entrées du livre sont maintenant passées par la méthode : la relancer demande de nouvelles parties.
 
+Vague du 31/12/2026 (68 victoires, 22 défaites, dont 20 en blanc ; export de 400 parties) : onze coups fixés. Treize des 22 défaites
+viennent de `4Tr21` et de son miroir `4Tr27`, où les deux paris de la vague 10 ont fait 0-7 (`4Lsr14`) et 0-5 (`4Lsr15`) : les
+adversaires trouvent la réfutation, toujours la même. `replies` (3 s, 16 lignes) désigne à leur place des coups jamais joués :
+
+- `4Tr21 4Lr38 4Lr18` et `4Tr27` : `4Lr34` (14/16) ; `4Tr21 4Lr38 4Lsr14` : `2r15` (9/16, contre 4/16 pour `2r18`) ;
+- `4Lsr14` : `4Lsr12` (12/16, contre 7/16 pour `4Lr37`, 0-9 en vrai) ; `4Tr23 4Lr37 4Lr17` : `4Ss5` (13/16, contre 5/16) ;
+- `4Lr33 3Ir13 4Lsr15` : `4Lr31` (12/16) et `4Lsr15 3Ir16 3Ir15` : `4Lsr18` (8/16) gagnent seuls la meilleure ligne adverse ;
+- `4Lr35` : `3Ir15`, prouvé par `book_test` (+0,16 par paire, 200 paires, borne basse +0,04) ;
+- `4Lr34 4Lsr16`, `4Lr34 3Ir14 … 3L1 2r16` et `4Tr24 4Lsr11 … 3Ir15` : le coup de la recherche longue, sans gain mesuré, pour ne pas
+  rejouer la partie perdue.
+
+Sauf pour `4Lr35`, ce sont des paris : le bilan de `replies` est surtout fait contre de mauvaises réponses. Trois autres coups prouvés ne
+sont pas entrés : `4Tr27`, `4Lr32` (+0,16) a déjà perdu en tournoi, et `4Lsr13 … 3Ir14`, `15`, comme `4Lsr18 … 3Ir17`, `2r17`, remplaceraient
+des coups qui n'ont fait que gagner. `4Lsr16` reste tel quel : `4Lsr14` y perd 0,38 par paire.
+
 ```bash
 cargo run --release --example extend_book -- 0 1 240 3 4 > candidats.tsv
 ```
