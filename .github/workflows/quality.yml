@@ -35,7 +35,7 @@ jobs:
           persist-credentials: false
       # cargo-deny lit le graphe par `cargo metadata` : version de rust-toolchain.toml.
       - run: rustup toolchain install
-      - uses: taiki-e/install-action@fe39cc19c8f6b1bc171c48a13a5da942d7cdecbd # v2
+      - uses: taiki-e/install-action@2e53f2042a857e0917426871cbe3f2a9280eba17 # v2
         with:
           tool: cargo-deny
       - run: cargo deny --locked check ${{ matrix.checks }}
@@ -55,7 +55,7 @@ jobs:
       # Version et composants : rust-toolchain.toml.
       - run: rustup toolchain install
       - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2
-      - uses: taiki-e/install-action@fe39cc19c8f6b1bc171c48a13a5da942d7cdecbd # v2
+      - uses: taiki-e/install-action@2e53f2042a857e0917426871cbe3f2a9280eba17 # v2
         with:
           tool: cargo-llvm-cov
       - name: Tests avec couverture
