@@ -6,7 +6,7 @@ pub const BOOK: &[(u64, &str)] = &[
     (0x86ca4260f4d8706a, "3Ir16"),  // « 4Lsr15 », prof. 13
     (0x8c4fd46a7044deea, "3Ir12"),  // « 4Lsr15 4Lsr11 2r16 », prof. 14
     (0x692384aa2deaff28, "3Ir17"),  // « 4Lr36 3Ir16 », prof. 13
-    (0xfe9586d0fcde11ab, "4Lsr12"), // « 4Lr35 », prof. 13
+    (0xfe9586d0fcde11ab, "3Ir15"),  // « 4Lr35 » = 3Ir15, prof. 0
     (0x2382c6d7297a47ff, "2r16"),   // « 4Lr35 3Ir15 2r16 », prof. 12
     (0xb1af7b91411b06bb, "3Ir16"),  // « 4Lr36 », prof. 13
     (0x842dee59bb0bd2e4, "4Lsr11"), // « 4Lr36 3Ir16 3Ir16 » sauf 4Lr38, score -220, prof. 13
@@ -20,7 +20,7 @@ pub const BOOK: &[(u64, &str)] = &[
     (0xdc0b78bca6192afd, "4S1"),    // « 4Tr22 4Lr38 4Lsr15 », prof. 12
     (0x90477b044681e87d, "4Lr25"),  // « 3Ir14 3Ir14 », prof. 12
     (0x139fe28d59ffd6d4, "4Lr32"),  // « 4Lr38 4Lsr14 4Lsr34 », prof. 14
-    (0x1543b001eb48b4a7, "3Ir14"),  // « 4Tr23 4Lr37 4Lr17 », prof. 12
+    (0x1543b001eb48b4a7, "4Ss5"),   // « 4Tr23 4Lr37 4Lr17 » = 4Ss5, prof. 0
     (0xb67f6f4f9cda1fbe, "4S4"),    // « 4Tr23 4Lr37 4Tr14 », prof. 13
     (0xeb836a65d7abe33d, "3Ir12"),  // « 4Lr38 4Lsr14 4Lsr11 », prof. 14
     (0x6dddffa005356173, "3Ir16"),  // « 4Lsr15 4Lsr11 2r12 », prof. 13
@@ -42,13 +42,13 @@ pub const BOOK: &[(u64, &str)] = &[
     (0x35ed8405f5ccd8d0, "3Ir11"),  // « 3Lr23 4Lr14 4Lsr14 3Ir13 4Lr33 3Lr26 », prof. 15
     (0x231f563fa4d9ff65, "3Ir18"),  // « 3Lr23 4Lr38 3Ir14 », prof. 14
     (0x12a000a91a0041f7, "3Lr26"),  // « 3Lr23 4Lr38 3Ir14 3Ir18 2r18 », prof. 14
-    (0xf2dd609c9709c7cf, "4Lr37"),  // « 4Lsr15 3Ir16 3Ir15 », prof. 14
+    (0xf2dd609c9709c7cf, "4Lsr18"), // « 4Lsr15 3Ir16 3Ir15 » = 4Lsr18, prof. 0
     (0xba4521a519f20b28, "4Tr22"),  // « 4Lsr15 3Ir16 3Ir15 4Lsr35 4Tr27 », prof. 7
     (0x76401413df6f0b45, "4Lr14"),  // « 4Lsr15 3Ir16 4Lsr13 », prof. 14
     (0x518d1ac7bc04efe5, "4Lr17"),  // « 4Lsr15 3Ir16 4Lsr13 4Lr37 3Ir16 », prof. 15
     (0x6a26bd910dbd3aa2, "3Ir18"),  // « 4Tr22 4Tr27 3Ir13 », prof. 14
     (0xbd859f59171bb738, "4Lr16"),  // « 4Tr22 4Tr27 3Ir13 2r13 4Lsr15 », prof. 16
-    (0x4f2deda537f85c9b, "4Lsr15"), // « 4Tr27 » = 4Lsr15, prof. 0
+    (0x4f2deda537f85c9b, "4Lr34"),  // « 4Tr27 » = 4Lr34, prof. 0
     (0x738b9a53c26d5276, "4S5"),    // « 4Tr25 » sauf 4Lsr12 4Tr21, score -1884, prof. 13
     (0x6a67f6371e918156, "14"), // « 4Lr38 4Lsr15 4Lsr35 4Lr33 2r16 3Ir13 13 2r16 17 », score 999986, prof. 14
     (0xc055f78da60d9907, "3Ir17"), // « 4Lr34 4Lr36 4Lsr35 4Lsr15 », score 2094, prof. 16
@@ -62,8 +62,8 @@ pub const BOOK: &[(u64, &str)] = &[
     (0xa3f2aa5f3607b08b, "4Lr32"), // « 4Lsr14 4Lr37 17 » sauf 4Lsr11, score -867, prof. 15
     (0x38d3c0a0168c0510, "3Lr32"), // « 4Lsr14 4Lr37 3Ir17 » = 3Lr32, prof. 0
     (0xc32029cf9bf9a5a1, "18"), // « 4Tr24 4Lsr11 4Lsr31 4Lr38 3Ir15 » sauf 2r15 3Ir18, score -6728, prof. 14
-    (0x844d348232c93b1c, "4Lsr14"), // « 4Tr21 4Lr38 4Lr18 » = 4Lsr14, prof. 0
-    (0x6ef4b332d26bb3d4, "2r18"), // « 4Tr21 4Lr38 4Lsr14 » sauf 3Ir15 3Ir18, score -2519, prof. 15
+    (0x844d348232c93b1c, "4Lr34"), // « 4Tr21 4Lr38 4Lr18 » = 4Lr34, prof. 0
+    (0x6ef4b332d26bb3d4, "2r15"), // « 4Tr21 4Lr38 4Lsr14 » = 2r15, prof. 0
     (0x84ebb4a0114cf0aa, "3Lr23"), // « 4Lsr11 4Lsr17 » sauf 4Lsr37, score 935, prof. 13
     (0x3f43d0fd4115ce1f, "3Lr24"), // « 4Lr33 3Ir13 4Lsr15 4Lsr11 3Ir13 4Lsr31 2r16 2r11 2r11 » sauf 16 3Lr38, score -999986, prof. 14
     (0x354923baf4ff461a, "4Lsr12"), // « 4Lsr14 4Lr37 4Lr17 » sauf 4Lsr11, score -1123, prof. 14
@@ -123,4 +123,9 @@ pub const BOOK: &[(u64, &str)] = &[
     (0xb955e6f3510a403e, "4Lr35"), // « 4Lr38 4Lsr15 4S4 » = 4Lr35, prof. 0
     (0x7232265f9493a2a1, "3Lr32"), // « 4Tr21 4Lr38 3Lr12 » = 3Lr32, prof. 0
     (0xebc20ce712eccd3e, "3Ir18"), // « 4Tr22 4Tr27 3Ir13 3Ir18 4Tr31 » = 3Ir18, prof. 0
+    (0x7d78b3f18dff0e84, "4Lsr12"), // « 4Lsr14 » = 4Lsr12, prof. 0
+    (0x627f10ffc4add7ef, "4Lr31"), // « 4Lr33 3Ir13 4Lsr15 » = 4Lr31, prof. 0
+    (0x73840f052e8c0684, "4Lsr36"), // « 4Lr34 4Lsr16 » = 4Lsr36, prof. 0
+    (0xa200910fdfb8ef64, "2r17"), // « 4Lr34 3Ir14 3Ir15 4Lsr12 4Lr14 3Lr34 4Tr27 4Tr37 3L1 2r16 » = 2r17, prof. 0
+    (0x6319c3ec0ae7da5e, "15"),   // « 4Tr24 4Lsr11 4Lsr31 4Lsr18 4Lr31 2r11 3Ir15 » = 15, prof. 0
 ];
