@@ -116,4 +116,11 @@ pub const BOOK: &[(u64, &str)] = &[
     (0x308a2fdd28f62c98, "2r17"), // « 4Lsr14 4Lr37 2r17 4Lsr11 4Ss8 » = 2r17, prof. 0
     (0x512508c1fd4233fe, "3Ir13"), // « 4Lsr14 4Lr37 4Lr17 4Lsr12 3Ir18 » = 3Ir13, prof. 0
     (0xe2ac8671cb9edbb4, "4S7"),  // « 4Lsr14 4Lr37 4Lr17 4Lsr12 3Lr27 » = 4S7, prof. 0
+    (0xe4565869cd36e4ea, "4Lsr14"), // « 3Lr23 4Lr14 4Lsr17 » = 4Lsr14, prof. 0
+    (0x3e497d816949c862, "4Tr36"), // « 3Lr23 4Lr38 3Ir14 3Ir18 2r18 3Lr26 4S2 » = 4Tr36, prof. 0
+    (0x1f39b1410a65b0f6, "14"),   // « 3Lr23 4Lr38 3Ir14 3Ir18 2r18 3Lr26 4Ssr11 » = 14, prof. 0
+    (0xab98aa567aff5300, "4Lr33"), // « 4Lr35 3Ir15 2r16 2r16 4Lr38 » = 4Lr33, prof. 0
+    (0xb955e6f3510a403e, "4Lr35"), // « 4Lr38 4Lsr15 4S4 » = 4Lr35, prof. 0
+    (0x7232265f9493a2a1, "3Lr32"), // « 4Tr21 4Lr38 3Lr12 » = 3Lr32, prof. 0
+    (0xebc20ce712eccd3e, "3Ir18"), // « 4Tr22 4Tr27 3Ir13 3Ir18 4Tr31 » = 3Ir18, prof. 0
 ];

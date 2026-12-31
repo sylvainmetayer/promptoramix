@@ -50,7 +50,7 @@ recherche par requête ; la plateforme envoie au plus deux requêtes simultanée
 recherche est gardée d'un appel à l'autre, 0 pour repartir de zéro à chaque coup), `LINKX_PONDER`
 (1 : réflexion pendant le tour adverse, 0 pour la couper), `LINKX_JOURNAL` (absent : chemin d'un
 fichier où chaque appel est ajouté, horodaté, en plus de la sortie d'erreur, après la réponse ; les
-appels refusés en 400, 401 ou 409 y figurent aussi).
+appels refusés en 400 ou 409 y figurent aussi, les 401 une fois par minute au plus).
 
 ## Banc de duel
 
@@ -81,13 +81,15 @@ le livre ne couvre pas, et `make_book` les analyse.
 
 Après chaque vague, `./apres-vague.sh` enchaîne toute la routine et s'arrête à la première erreur
 (prérequis : l'export « Mes parties » dans `linkx-parties.json` ; `HOMELAB`, `~/Documents/homelab`
-par défaut, pour ansible) :
+par défaut, pour ansible). `LIVRE=non ./apres-vague.sh` s'arrête avant le calcul du livre et dit
+combien de temps il prendrait (4 min sur 8 cœurs par position, à lancer plutôt sur GitHub) :
 
 1. récupère le journal de flip dans `/tmp/coups.log` (ansible `fetch`) ;
-2. `journal -- 5` ajoute à `examples/book_positions.txt` les positions non couvertes, puis `sort -u` ;
+2. ne garde que les appels de la vague (`DEPUIS=2026-12-31`, par défaut le jeudi le plus récent),
+   puis `journal -- 5` ajoute à `examples/book_positions.txt` les positions non couvertes, puis `sort -u` ;
 3. `wave` y ajoute les corrections des parties perdues (ci-dessous), affichées au passage ;
    une ligne déjà au fichier n'est pas ajoutée deux fois, la routine se relance donc telle quelle
-   après un échec de `make_book` ;
+   après un échec de `make_book` ; une position nue doublée par sa correction est retirée ;
 4. `make_book -- 240 8 … --keep` puis `cargo fmt` ;
 5. `wave` à nouveau : s'arrête si une victoire est touchée par le livre, à examiner à la main ;
 6. `cargo test --release`, qui vérifie que chaque entrée du livre est légale.
@@ -194,8 +196,12 @@ Quatrième passe (27/12/2026) : six réponses adverses, sans les 61 positions d�
 autres lots ; trois autres n'ont pas été jouées pour cette raison et ne sont pas entrées.
 
 Cinquième passe (27/12/2026) : graines à partir de 40000, sans les 94 positions déjà essayées. Sur dix candidats, huit joués, un seul
-passe le tri, puis la preuve : +0,35 sur 200 paires, borne basse +0,29. La méthode ne trouve presque plus rien : inutile
-de la relancer avant d'avoir de nouvelles parties.
+passe le tri, puis la preuve : +0,35 sur 200 paires, borne basse +0,29.
+
+Sixième passe (27/12/2026) : seulement les 49 positions du livre que `wave` n'a jamais fait corriger, graines de preuve à
+partir de 60000. Onze candidats passent le tri, sept la preuve : de +0,14 à +0,55 par paire (170 à 200 paires, bornes basses de
++0,07 à +0,45, corrigées pour onze essais). Aucune des sept n'est atteinte par une partie gagnée de l'export du 25/12. Toutes les
+entrées du livre sont maintenant passées par la méthode : la relancer demande de nouvelles parties.
 
 ```bash
 cargo run --release --example extend_book -- 0 1 240 3 4 > candidats.tsv

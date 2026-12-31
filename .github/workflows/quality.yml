@@ -35,7 +35,7 @@ jobs:
           persist-credentials: false
       # cargo-deny lit le graphe par `cargo metadata` : version de rust-toolchain.toml.
       - run: rustup toolchain install
-      - uses: taiki-e/install-action@fa9a24974447b01f323a039fb99616ba813a2037 # v2
+      - uses: taiki-e/install-action@2e53f2042a857e0917426871cbe3f2a9280eba17 # v2
         with:
           tool: cargo-deny
       - run: cargo deny --locked check ${{ matrix.checks }}
@@ -44,7 +44,8 @@ jobs:
     name: Couverture & SonarQube
     runs-on: ubuntu-latest
     env:
-      SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+      # Le jeton lui-même ne va qu'à l'analyse : les tests exécutent du code de dépendances.
+      HAS_SONAR_TOKEN: ${{ secrets.SONAR_TOKEN != '' }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
@@ -54,7 +55,7 @@ jobs:
       # Version et composants : rust-toolchain.toml.
       - run: rustup toolchain install
       - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2
-      - uses: taiki-e/install-action@fa9a24974447b01f323a039fb99616ba813a2037 # v2
+      - uses: taiki-e/install-action@2e53f2042a857e0917426871cbe3f2a9280eba17 # v2
         with:
           tool: cargo-llvm-cov
       - name: Tests avec couverture
@@ -62,5 +63,7 @@ jobs:
       - name: Rapport Clippy pour SonarQube
         run: cargo clippy --all-targets --locked --message-format=json > clippy.json || true
       - name: Analyse SonarQube Cloud
-        if: env.SONAR_TOKEN != ''
+        if: env.HAS_SONAR_TOKEN == 'true'
+        env:
+          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
         uses: SonarSource/sonarqube-scan-action@df8fcbf68e4d0aa897a60b23717c13dec6bfe079 # v9
